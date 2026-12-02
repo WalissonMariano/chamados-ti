@@ -30,8 +30,8 @@ class TaskController extends Controller
 
         if ($request->filled('search')) {
             $search = $request->string('search')->trim();
-            $query->where(function ($q) use ($search) {
-                $q->where('title', 'like', "%{$search}%")
+            $query->where(function ($searchQuery) use ($search) {
+                $searchQuery->where('title', 'like', "%{$search}%")
                     ->orWhere('code', 'like', "%{$search}%");
             });
         }

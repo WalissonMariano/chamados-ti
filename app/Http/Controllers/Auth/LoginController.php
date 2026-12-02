@@ -11,11 +11,13 @@ use Illuminate\View\View;
 
 class LoginController extends Controller
 {
+    //Exibe o formulário de login
     public function showLoginForm(): View
     {
        return view('auth.login');
     }
 
+    //Autentica o usuário
     public function login(Request $request): RedirectResponse
     {
         $credentials = $request->validate([
@@ -52,6 +54,7 @@ class LoginController extends Controller
         ])->onlyInput('email');
     }
 
+    //Encerra a sessão do usuário
     public function logout(Request $request): RedirectResponse
     {
         Auth::logout();

@@ -17,8 +17,8 @@ class GroupController extends Controller
 
         if ($request->filled('search')) {
             $search = $request->string('search')->trim();
-            $query->where(function ($q) use ($search) {
-                $q->where('code', 'like', "%{$search}%")
+            $query->where(function ($searchQuery) use ($search) {
+                $searchQuery->where('code', 'like', "%{$search}%")
                     ->orWhere('description', 'like', "%{$search}%");
             });
         }

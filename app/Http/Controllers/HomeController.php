@@ -12,6 +12,7 @@ class HomeController extends Controller
         private readonly TaskStatsService $taskStats
     ) {}
 
+    //Exibe a home com os resumos das tarefas do usuário
     public function index(Request $request): View
     {
         $user = $request->user();

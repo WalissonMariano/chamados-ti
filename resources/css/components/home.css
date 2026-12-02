@@ -81,8 +81,8 @@ body.home-page {
 }
 
 .home-stat-icon--progress {
-    background: #f1f5f9;
-    color: #64748b;
+    background: #e0f2fe;
+    color: #0369a1;
 }
 
 .home-stat-icon--resolved {
@@ -256,13 +256,18 @@ body.home-page {
 }
 
 .home-badge--progress {
-    background: #f1f5f9;
-    color: #64748b;
+    background: #e0f2fe;
+    color: #0369a1;
 }
 
-.home-badge--high {
-    background: #fee2e2;
-    color: #b91c1c;
+.home-badge--resolved {
+    background: #f1f5f9;
+    color: #475569;
+}
+
+.home-badge--closed {
+    background: #f1f5f9;
+    color: #64748b;
 }
 
 @media (max-width: 768px) {

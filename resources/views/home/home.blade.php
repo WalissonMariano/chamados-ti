@@ -9,8 +9,8 @@
     $statusBadgeClasses = [
         'open' => 'home-badge--open',
         'in_progress' => 'home-badge--progress',
-        'resolved' => 'home-badge--high',
-        'closed' => 'home-badge--high',
+        'resolved' => 'home-badge--resolved',
+        'closed' => 'home-badge--closed',
     ];
 @endphp
 <!DOCTYPE html>

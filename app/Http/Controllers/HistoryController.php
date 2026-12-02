@@ -12,6 +12,7 @@ use Illuminate\View\View;
 
 class HistoryController extends Controller
 {
+    //Lista o histórico de auditoria
     public function index(Request $request): View
     {
         abort_unless($request->user()->loadMissing('group')->isAdmin(), 403);
@@ -28,8 +29,8 @@ class HistoryController extends Controller
 
         if ($request->filled('search')) {
             $search = $request->string('search')->trim();
-            $query->where(function ($q) use ($search) {
-                $q->whereHas('user', fn ($userQuery) => $userQuery
+            $query->where(function ($searchQuery) use ($search) {
+                $searchQuery->whereHas('user', fn ($userQuery) => $userQuery
                     ->where('name', 'like', "%{$search}%")
                     ->orWhere('email', 'like', "%{$search}%"))
                     ->orWhere('action', 'like', "%{$search}%")
@@ -55,7 +56,7 @@ class HistoryController extends Controller
             $query->where('action', $request->string('action')->toString());
         }
 
-        $histories = $query->paginate(20)->withQueryString();
+        $histories = $query->paginate(15)->withQueryString();
 
         return view('histories.index-histories', compact('histories'));
     }

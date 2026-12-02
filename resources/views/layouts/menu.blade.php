@@ -64,9 +64,6 @@
                             <a href="{{ route('register.groups.index') }}" class="app-nav-sublink" data-frame-link target="content-frame">
                                 Grupos
                             </a>
-                            <a href="{{ route('register.permissions.index') }}" class="app-nav-sublink" data-frame-link target="content-frame">
-                                Permissões
-                            </a>
                             <a href="{{ route('register.projects.index') }}" class="app-nav-sublink" data-frame-link target="content-frame">
                                 Projetos
                             </a>

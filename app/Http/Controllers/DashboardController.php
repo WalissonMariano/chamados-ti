@@ -12,6 +12,7 @@ class DashboardController extends Controller
         private readonly TaskStatsService $taskStats
     ) {}
 
+    //Exibe o dashboard com os indicadores das tarefas
     public function index(Request $request): View
     {
         $user = $request->user();

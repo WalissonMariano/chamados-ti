@@ -46,7 +46,6 @@ Route::middleware('auth')->group(function () {
 
     Route::prefix('register')->name('register.')->group(function () {
         require __DIR__.'/web/groups.php';
-        require __DIR__.'/web/permissions.php';
         require __DIR__.'/web/users.php';
         require __DIR__.'/web/projects.php';
         require __DIR__.'/web/histories.php';
