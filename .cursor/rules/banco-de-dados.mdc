@@ -1,0 +1,46 @@
+---
+description: Convenções de models e migrations do Chamados.TI
+globs: app/Models/**/*.php,database/migrations/**/*.php
+alwaysApply: false
+---
+
+# Models e migrations
+
+Um banco PostgreSQL, conexão padrão. Não há segunda conexão nem model somente
+leitura. A descrição das tabelas está em `docs/database.md`.
+
+Tabelas: `groups`, `users`, `projects`, `project_user`, `tasks`, `task_notes`,
+`histories`, `sessions`. Nomes de tabela e coluna em `snake_case` inglês.
+
+## Models
+
+Ficam em `app/Models/`. Declaram `$fillable` e `$casts`. A tabela segue o padrão
+do Laravel, então `$table` só entra quando o nome foge disso. Relações com tipo
+de retorno. Chave estrangeira que não é o `_id` do nome do método passa a coluna:
+
+```php
+public function reporter(): BelongsTo
+{
+    return $this->belongsTo(User::class, 'reporter_id');
+}
+```
+
+`User` e `Project` se ligam por `belongsToMany` na tabela `project_user`.
+`histories` é auditoria polimórfica: `morphMany(History::class, 'auditable')`.
+Datas (`requested_at`, `resolved_at`) entram em `$casts` como `datetime`.
+`password` fica em `$hidden` e no cast `hashed`.
+
+## Migrations
+
+Classe anônima, com `up()` e `down()` preenchidos. Chave estrangeira com
+`foreignId()->constrained()` e a ação de delete explícita (`cascadeOnDelete`,
+`restrictOnDelete` ou `nullOnDelete`).
+
+```php
+$table->foreignId('project_id')->constrained()->cascadeOnDelete();
+$table->foreignId('assignee_id')->nullable()->constrained('users')->nullOnDelete();
+$table->enum('status', ['open', 'in_progress', 'resolved', 'closed'])->default('open');
+$table->enum('severity', ['low', 'medium', 'high', 'critical']);
+```
+
+O código da tarefa é único dentro do projeto: `unique(['project_id', 'code'])`.

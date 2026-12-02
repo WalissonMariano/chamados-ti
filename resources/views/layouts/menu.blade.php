@@ -39,6 +39,12 @@
                     </svg>
                     Tarefas
                 </a>
+                <a href="{{ route('board') }}" class="app-nav-link" data-frame-link target="content-frame">
+                    <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M9 4.5v15m6-15v15m-10.875 0h15.75c.621 0 1.125-.504 1.125-1.125V5.625c0-.621-.504-1.125-1.125-1.125H4.125C3.504 4.5 3 5.004 3 5.625v12.75c0 .621.504 1.125 1.125 1.125Z" />
+                    </svg>
+                    Quadro
+                </a>
 
                 @if (auth()->user()->loadMissing('group')->isAdmin())
                     <div class="app-nav-group" id="register-nav-group">
@@ -52,10 +58,21 @@
                             </svg>
                         </button>
                         <div class="app-nav-submenu" id="register-submenu">
-                            <a href="{{ route('register.groups.index') }}" class="app-nav-sublink" data-frame-link target="content-frame">Grupos</a>
-                            <a href="{{ route('register.users.index') }}" class="app-nav-sublink" data-frame-link target="content-frame">Usuários</a>
-                            <a href="{{ route('register.projects.index') }}" class="app-nav-sublink" data-frame-link target="content-frame">Projetos</a>
-                            <a href="{{ route('register.histories.index') }}" class="app-nav-sublink" data-frame-link target="content-frame">Histórico</a>
+                            <a href="{{ route('register.users.index') }}" class="app-nav-sublink" data-frame-link target="content-frame">
+                                Usuários
+                            </a>
+                            <a href="{{ route('register.groups.index') }}" class="app-nav-sublink" data-frame-link target="content-frame">
+                                Grupos
+                            </a>
+                            <a href="{{ route('register.permissions.index') }}" class="app-nav-sublink" data-frame-link target="content-frame">
+                                Permissões
+                            </a>
+                            <a href="{{ route('register.projects.index') }}" class="app-nav-sublink" data-frame-link target="content-frame">
+                                Projetos
+                            </a>
+                            <a href="{{ route('register.histories.index') }}" class="app-nav-sublink" data-frame-link target="content-frame">
+                                Histórico
+                            </a>
                         </div>
                     </div>
                 @endif

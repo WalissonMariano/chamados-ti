@@ -1,0 +1,51 @@
+---
+description: Identidade visual do Chamados.TI — paleta, botões e logos
+globs: resources/css/**/*.css,resources/views/**/*.blade.php
+alwaysApply: false
+---
+
+# Tema visual
+
+Não há tema claro/escuro nem arquivo único de variáveis. Cada tela tem o seu CSS
+em `resources/css/`, carregado com `@vite`. Repita os hex já usados naquela
+folha. Não crie variáveis novas e não use `!important` para sobrescrever a página.
+
+Fonte de todas as telas: `'Segoe UI', system-ui, -apple-system, sans-serif`.
+
+## Superfícies
+
+| Uso | Cor |
+|---|---|
+| Fundo da página | `#f1f5f9` |
+| Card e toolbar | `#ffffff`, borda `#e2e8f0`, raio 10px |
+| Texto | `#0f172a` |
+| Texto secundário | `#64748b` |
+| Menu lateral | `#2C2C2C`, texto `#cbd5e1` |
+| Painel do login | `#14532d` |
+
+## Ações
+
+Botão principal: fundo e borda `#16a34a`, texto `#ffffff`. Hover `#15803d`.
+Secundário: fundo `#f8fafc`, borda `#e2e8f0`, texto `#475569`.
+Perigo: texto `#dc2626`, borda `#fecaca`, fundo branco. Raio dos botões: 8px.
+
+Classes: `.index-page-btn`, `.form-page-btn--primary`, `--secondary` e `--danger`.
+
+## Status e severidade
+
+Reutilize o badge da listagem. Não invente outra cor para o mesmo estado.
+
+| Estado | Fundo | Texto |
+|---|---|---|
+| Aberta / ativo | `#dcfce7` | `#15803d` |
+| Em andamento | `#e0f2fe` | `#0369a1` |
+| Resolvida, fechada, inativo | `#f1f5f9` | `#475569` ou `#64748b` |
+| Severidade média | `#fef9c3` | `#a16207` |
+| Alta | `#ffedd5` | `#c2410c` |
+| Crítica | `#fee2e2` | `#b91c1c` |
+
+## Logos
+
+Menu: `public/images/logo_tickets_menu.png`. Login: `logo_tickets_sem_fundo.png`
+e a ilustração `login-brand.png`. Favicon: `@include('layouts.partials.favicon')`.
+Sempre via `{{ asset(...) }}`.

@@ -1,0 +1,61 @@
+---
+description: Estrutura das views Blade — páginas no iframe, listagens e formulários
+globs: resources/views/**/*.blade.php
+alwaysApply: false
+---
+
+# Views Blade
+
+Cada página é um HTML completo, carregado no `<iframe>` do menu. O login
+(`auth/login.blade.php`) e o menu (`layouts/menu.blade.php`) ficam fora do iframe.
+Não há `@extends`. O CSS entra só por `@vite`, a partir de `resources/css/`.
+Não use `<style>` na view nem `public/css`.
+
+## Esqueleto
+
+```blade
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Tarefas — Chamados</title>
+    @vite(['resources/css/components/index-page.css'])
+</head>
+<body class="index-page">
+```
+
+Formulário troca o CSS por `resources/css/components/form-page.css` e o body por
+`form-page`. Título no formato `Nome da tela — Chamados`.
+
+## Nomes de arquivo
+
+Listagem: `index-<dominio>.blade.php` (`tasks/index-tasks.blade.php`,
+`register/users/index-users.blade.php`). Formulário: `form-<dominio>.blade.php`.
+Trechos reutilizados ficam em `partials/`.
+
+## Listagens
+
+`<body class="index-page">` dentro de `.index-page-container`:
+`.index-page-header` (título, descrição e botão `.index-page-btn`),
+alerta `session('success')`, formulário GET `.index-page-toolbar`,
+`.index-page-empty` quando não há registros, tabela e `.index-page-footer`.
+A paginação usa `{{ $registros->links('tasks.partials.pagination') }}`.
+
+## Formulários
+
+`<body class="form-page">`. Erros de validação em `@if ($errors->any())`.
+Na edição, o histórico entra com
+`@include('histories.partials.audit-list', ['histories' => $histories ?? collect()])`.
+
+## Formatação
+
+Datas com nullsafe e traço quando vazias. Texto visível em português.
+
+```blade
+{{ $task->requested_at?->format('d/m/Y H:i') ?? '—' }}
+{{ $user->group?->description ?? '—' }}
+```
+
+Ações de linha usam `.index-page-action-link` com SVG inline e rótulo
+("Editar", "Excluir").

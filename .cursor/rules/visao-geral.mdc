@@ -1,0 +1,53 @@
+---
+description: Visão geral do Chamados.TI — stack, arquitetura e convenções gerais
+alwaysApply: true
+---
+
+# Chamados.TI
+
+Laravel 10 / PHP 8.1. Sistema de chamados: tarefas por projeto, usuários, grupos
+de acesso e histórico de auditoria. Um banco PostgreSQL (`DB_CONNECTION=pgsql`),
+com schema próprio em `database/migrations/`. A descrição das tabelas está em
+`docs/database.md`.
+
+## Idioma
+
+Textos de interface, comentários e mensagens ficam em **português**. Classes,
+métodos, rotas e colunas ficam em **inglês**, no padrão do Laravel.
+
+CRUD usa os nomes do framework: `index`, `create`, `store`, `edit`, `update`,
+`destroy`.
+
+Variáveis com nome que descreve o conteúdo. Sem letra solta ou sigla opaca.
+
+```php
+// ✅
+$tarefasAbertas = $query->paginate(15);
+
+// ❌
+$t = $query->paginate(15);
+```
+
+## Banco
+
+Uma conexão só. Não há banco externo nem model somente leitura. Tabelas:
+`groups`, `users`, `projects`, `project_user`, `tasks`, `task_notes`,
+`histories`, `sessions`. Grupos de acesso: `ADMIN`, `SUPORTE`, `USUARIOS`.
+
+## Interface
+
+O menu (`resources/views/layouts/menu.blade.php`) carrega cada página no
+`<iframe id="content-frame">`. Cada view de página é um HTML completo e puxa o
+próprio CSS com `@vite`, a partir de `resources/css/`. O login fica fora do
+iframe.
+
+Não escreva CSS dentro do Blade e não use `public/css` como fonte do tema.
+
+## Comandos
+
+O Herd serve a aplicação. O Vite recompila o CSS:
+
+```bash
+npm run dev
+php artisan migrate
+```

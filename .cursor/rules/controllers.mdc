@@ -1,0 +1,60 @@
+---
+description: Padrões dos controllers — validação, paginação e retornos
+globs: app/Http/Controllers/**/*.php
+alwaysApply: false
+---
+
+# Controllers
+
+Ficam em `App\Http\Controllers`. Login fica em `Auth\LoginController`. Um
+controller por módulo (`TaskController`, `ProjectController`). Métodos de CRUD
+usam os nomes do Laravel e declaram o retorno: `View` para tela, `RedirectResponse`
+para gravação. Comentário curto em português acima do método.
+
+## Validação
+
+Inline com `$request->validate()` e regras em array. Não há Form Request.
+
+```php
+$validated = $request->validate([
+    'name' => ['required', 'string', 'max:255', 'unique:projects,name'],
+    'is_active' => ['nullable', 'boolean'],
+]);
+```
+
+Unicidade na edição usa `Rule::unique(...)->ignore($model->id)`.
+
+## Listagem
+
+Filtro com `if ($request->filled(...))` em cima da query. A view lê o valor
+de volta com `request()`.
+
+A paginação é sempre no backend, com `paginate()` na query. O banco devolve só
+a página pedida. Não carregue a coleção inteira com `get()` para fatiar na view
+ou no JavaScript. Tamanho fixo de 15, preservando a query string:
+
+```php
+$projects = $query->paginate(15)->withQueryString();
+
+return view('register.projects.index-projects', compact('projects'));
+```
+
+A view só renderiza `$projects` e os links com
+`{{ $projects->links('tasks.partials.pagination') }}`. Carregue com `with()` o
+que a tela exibe. Não consulte relação dentro de loop.
+
+## Gravação
+
+Crie ou atualize o model, registre o histórico com `HistoryService` e volte
+para a listagem com mensagem em português.
+
+```php
+$this->historyService->recordCreated($project);
+
+return redirect()
+    ->route('register.projects.index')
+    ->with('success', 'Projeto cadastrado com sucesso.');
+```
+
+No `destroy`, grave o histórico antes do `delete()`. O parâmetro da rota chega
+pelo model binding (`Project $project`, `Task $task`).

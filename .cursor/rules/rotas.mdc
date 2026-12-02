@@ -1,0 +1,40 @@
+---
+description: Organização e nomeação das rotas web
+globs: routes/**/*.php
+alwaysApply: false
+---
+
+# Rotas
+
+`routes/web.php` guarda a entrada (`/`, login e logout), o menu, a home, o
+dashboard e o quadro. Os módulos ficam em `routes/web/<modulo>.php` e entram
+por `require` dentro do grupo `middleware('auth')`. O `Route::fallback`
+redireciona para a rota `index` e fica por último.
+
+Entrada e telas fixas do painel não ganham arquivo próprio. Ao criar um módulo,
+crie `routes/web/<modulo>.php` e registre o `require` em `web.php`. Cadastros
+entram no grupo `prefix('register')->name('register.')`.
+
+## Padrão de declaração
+
+A ação fica na linha seguinte, indentada. O `->name()` fecha na terceira linha.
+
+```php
+Route::get('/account',
+    [UserController::class, 'show']
+)->name('account.index');
+```
+
+No arquivo de cadastro o caminho e o nome são relativos. O grupo pai completa
+os dois:
+
+```php
+// routes/web/projects.php, carregado com prefix('register')->name('register.')
+Route::delete('/projects/{project}',
+    [ProjectController::class, 'destroy']
+)->name('projects.destroy');
+// URL /register/projects/{project}, nome register.projects.destroy
+```
+
+- Nome em inglês, pontilhado: `tasks.edit`, `register.projects.destroy`.
+- Ações de escrita usam `POST`, `PUT` ou `DELETE`, com `@method` no formulário Blade.
