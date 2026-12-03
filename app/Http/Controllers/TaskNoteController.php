@@ -48,14 +48,18 @@ class TaskNoteController extends Controller
     }
 
     //Redireciona para a edição da tarefa
-    public function notes(Task $task): RedirectResponse
+    public function notes(Request $request, Task $task): RedirectResponse
     {
+        abort_unless($task->isVisibleTo($request->user()), 403);
+
         return redirect()->route('tasks.edit', $task);
     }
 
     //Cria uma nova anotação na tarefa
     public function storeNote(Request $request, Task $task): RedirectResponse
     {
+        abort_unless($task->isVisibleTo($request->user()), 403);
+
         $this->ensureTaskAcceptsNotes($task);
 
         $validated = $request->validate([
@@ -81,6 +85,8 @@ class TaskNoteController extends Controller
     //Deleta uma anotação da tarefa
     public function destroyNote(Request $request, Task $task, TaskNote $note): RedirectResponse
     {
+        abort_unless($task->isVisibleTo($request->user()), 403);
+
         $this->ensureTaskAcceptsNotes($task);
 
         if ($note->task_id !== $task->id) {
@@ -99,6 +105,8 @@ class TaskNoteController extends Controller
     //Salva as anotações da tarefa
     public function update(Request $request, Task $task): RedirectResponse
     {
+        abort_unless($task->isVisibleTo($request->user()), 403);
+
         $this->ensureTaskAcceptsNotes($task);
 
         $request->validateWithBag('notes', self::validationRules());

@@ -73,6 +73,7 @@ erDiagram
     bigint assignee_id FK
     enum severity
     enum status
+    enum visibility
     string title
     text description
     string attachment
@@ -171,6 +172,7 @@ Unique composto: `(user_id, project_id)`.
 | `assignee_id` | bigint | FK → `users.id`, nullable, `nullOnDelete` | Responsável |
 | `severity` | enum | `low`, `medium`, `high`, `critical` | Gravidade |
 | `status` | enum | `open`, `in_progress`, `resolved`, `closed` | Status |
+| `visibility` | enum | `public`, `private`, default `public` | Quem pode ver a tarefa |
 | `title` | string | | Título |
 | `description` | text | | Descrição |
 | `attachment` | string | nullable | Caminho do anexo em `storage` |

@@ -13,18 +13,14 @@
 <html lang="pt-BR">
 <head>
     <meta charset="UTF-8">
+    @include('layouts.partials.theme')
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Histórico — Chamados</title>
     @vite(['resources/css/components/index-page.css'])
 </head>
 <body class="index-page">
+    @include('layouts.partials.page-header', ['title' => 'Histórico'])
     <div class="index-page-container">
-        <header class="index-page-header">
-            <div>
-                <h1>Histórico</h1>
-                <p>Registro de ações realizadas no sistema.</p>
-            </div>
-        </header>
 
         <form method="GET" action="{{ route('register.histories.index') }}" class="index-page-toolbar">
             <div class="index-page-search">
@@ -85,9 +81,7 @@
                                     <td>{{ $history->created_at?->format('d/m/Y H:i') ?? '—' }}</td>
                                     <td>{{ $history->user?->name ?? '—' }}</td>
                                     <td>
-                                        <span class="index-page-badge index-page-badge--neutral">
-                                            {{ History::actionLabel($history->action) }}
-                                        </span>
+                                        @include('layouts.partials.badge', ['variant' => 'neutral', 'label' => History::actionLabel($history->action)])
                                     </td>
                                     <td>
                                         <span class="index-page-title">{{ $history->auditableLabel() }}</span>

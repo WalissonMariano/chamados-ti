@@ -26,6 +26,7 @@ class TaskController extends Controller
     public function index(Request $request): View
     {
         $query = Task::with(['project', 'reporter', 'assignee'])
+            ->visibleTo($request->user())
             ->orderByDesc('requested_at');
 
         if ($request->filled('search')) {
@@ -42,6 +43,10 @@ class TaskController extends Controller
 
         if ($request->filled('severity')) {
             $query->where('severity', $request->severity);
+        }
+
+        if ($request->filled('visibility')) {
+            $query->where('visibility', $request->visibility);
         }
 
         $tasks = $query->paginate(15)->withQueryString();
@@ -67,6 +72,7 @@ class TaskController extends Controller
             'title' => ['required', 'string', 'max:255'],
             'description' => ['required', 'string'],
             'severity' => ['required', Rule::in(['low', 'medium', 'high', 'critical'])],
+            'visibility' => ['required', Rule::in(['public', 'private'])],
             'attachment' => ['nullable', 'file', 'max:10240', 'mimes:pdf,jpg,jpeg,png,gif,webp,doc,docx,xls,xlsx,zip'],
         ]);
 
@@ -107,6 +113,8 @@ class TaskController extends Controller
     //Mostra o formulário de edição de tarefa
     public function edit(Request $request, Task $task): View
     {
+        abort_unless($task->isVisibleTo($request->user()), 403);
+
         $task->load(['notes.user', 'notes.auditHistories.user', 'reporter', 'assignee', 'project', 'auditHistories.user']);
         $projects = $this->projectsForUser($request, $task);
         $users = User::orderBy('name')->get();
@@ -124,6 +132,8 @@ class TaskController extends Controller
     //Atualiza uma tarefa existente
     public function update(Request $request, Task $task): RedirectResponse
     {
+        abort_unless($task->isVisibleTo($request->user()), 403);
+
         $assignToMe = $request->has('assign_to_me')
             && $task->status === 'open'
             && $request->user()->canAssignTasks();
@@ -173,6 +183,7 @@ class TaskController extends Controller
             'title' => ['required', 'string', 'max:255'],
             'description' => ['required', 'string'],
             'severity' => ['required', Rule::in(['low', 'medium', 'high', 'critical'])],
+            'visibility' => ['required', Rule::in(['public', 'private'])],
             'attachment' => ['nullable', 'file', 'max:10240', 'mimes:pdf,jpg,jpeg,png,gif,webp,doc,docx,xls,xlsx,zip'],
         ]);
 
@@ -188,6 +199,7 @@ class TaskController extends Controller
             'title' => $validated['title'],
             'description' => $validated['description'],
             'severity' => $validated['severity'],
+            'visibility' => $validated['visibility'],
             'attachment' => $attachmentPath,
             ...($assignToMe ? [
                 'assignee_id' => $request->user()->id,
@@ -213,6 +225,8 @@ class TaskController extends Controller
     //Deleta uma tarefa
     public function destroy(Request $request, Task $task): RedirectResponse
     {
+        abort_unless($task->isVisibleTo($request->user()), 403);
+
         $request->user()->loadMissing('group');
 
         if (! $request->user()->canDeleteTask($task)) {

@@ -12,29 +12,32 @@
         'high' => 'Alta',
         'critical' => 'Crítica',
     ];
+
+    $visibilityLabels = [
+        'public' => 'Pública',
+        'private' => 'Privada',
+    ];
 @endphp
 <!DOCTYPE html>
 <html lang="pt-BR">
 <head>
     <meta charset="UTF-8">
+    @include('layouts.partials.theme')
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Tarefas — Chamados</title>
     @vite(['resources/css/components/index-page.css'])
 </head>
 <body class="index-page">
+    @include('layouts.partials.page-header', ['title' => 'Tarefas'])
     <div class="index-page-container">
-        <header class="index-page-header">
-            <div>
-                <h1>Tarefas</h1>
-                <p>Listagem de chamados e solicitações do sistema.</p>
-            </div>
+        <div class="index-page-actions">
             <a href="{{ route('tasks.create') }}" class="index-page-btn">
                 <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor">
                     <path stroke-linecap="round" stroke-linejoin="round" d="M12 4.5v15m7.5-7.5h-15" />
                 </svg>
                 Nova tarefa
             </a>
-        </header>
+        </div>
 
         @if (session('success'))
             <div class="index-page-alert index-page-alert--success">
@@ -67,6 +70,14 @@
                     @endforeach
                 </select>
             </div>
+            <div class="index-page-select">
+                <select name="visibility">
+                    <option value="">Todas as visibilidades</option>
+                    @foreach ($visibilityLabels as $value => $label)
+                        <option value="{{ $value }}" @selected(request('visibility') === $value)>{{ $label }}</option>
+                    @endforeach
+                </select>
+            </div>
             <button type="submit" class="index-page-btn index-page-btn--secondary">Filtrar</button>
         </form>
 
@@ -78,7 +89,7 @@
                     </svg>
                     <h2>Nenhuma tarefa encontrada</h2>
                     <p>
-                        @if (request()->hasAny(['search', 'status', 'severity']))
+                        @if (request()->hasAny(['search', 'status', 'severity', 'visibility']))
                             Tente ajustar os filtros ou cadastre uma nova tarefa.
                         @else
                             Ainda não há tarefas cadastradas no sistema.
@@ -97,6 +108,7 @@
                                 <th>Solicitante</th>
                                 <th>Responsável</th>
                                 <th>Gravidade</th>
+                                <th>Visibilidade</th>
                                 <th>Status</th>
                                 <th>Solicitada em</th>
                             </tr>
@@ -127,14 +139,13 @@
                                         @endif
                                     </td>
                                     <td>
-                                        <span class="index-page-badge index-page-badge--{{ $task->severity }}">
-                                            {{ $severityLabels[$task->severity] ?? $task->severity }}
-                                        </span>
+                                        @include('layouts.partials.badge', ['variant' => $task->severity, 'label' => $severityLabels[$task->severity] ?? $task->severity])
                                     </td>
                                     <td>
-                                        <span class="index-page-badge index-page-badge--{{ $task->status }}">
-                                            {{ $statusLabels[$task->status] ?? $task->status }}
-                                        </span>
+                                        @include('layouts.partials.badge', ['variant' => $task->visibility ?? 'public', 'label' => $visibilityLabels[$task->visibility] ?? $task->visibility])
+                                    </td>
+                                    <td>
+                                        @include('layouts.partials.badge', ['variant' => $task->status, 'label' => $statusLabels[$task->status] ?? $task->status])
                                     </td>
                                     <td>
                                         {{ $task->requested_at?->format('d/m/Y H:i') ?? '—' }}

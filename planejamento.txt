@@ -6,7 +6,11 @@ Aplicar testes unitarios
 criar CI/CD
 criar container docker para rodar as dependencias
 
+---------------
+Fluxo de funcionamento
 
+- vamos ter 3 perfis de acesso
 
-
-usuario: acessa Home, Dashboard e 
+usuario: so cria tarefas e dashboard 
+suporte: acessa tudo menos a opcao cadastros
+admin: acessa tudo

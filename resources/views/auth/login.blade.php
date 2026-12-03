@@ -2,6 +2,7 @@
 <html lang="pt-BR">
 <head>
     <meta charset="UTF-8">
+    @include('layouts.partials.theme')
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="csrf-token" content="{{ csrf_token() }}">
     @include('layouts.partials.favicon')
@@ -19,10 +20,13 @@
         </aside>
 
         <main class="login-form-panel">
+            <div class="login-theme-toggle">
+                @include('layouts.partials.theme-toggle')
+            </div>
             <div class="login-form-wrapper">
                 <div class="login-form-header">
                     <img
-                        src="{{ asset('images/logo_tickets_sem_fundo.png') }}"
+                        src="{{ asset('images/logo_tickets_menu.svg') }}"
                         alt="Chamados.TI"
                         class="login-form-logo"
                     >
@@ -103,7 +107,8 @@
                     <button type="submit" class="login-submit">Entrar</button>
                 </form>
                 <div class="login-footer">
-                    &copy; {{ date('Y') }} {{ config('app.name', 'Chamados') }}
+                    Desenvolvido por
+                    <a href="https://walissonmariano.com" target="_blank" rel="noopener noreferrer">Walisson Mariano</a>
                 </div> 
             </div>
         </main>

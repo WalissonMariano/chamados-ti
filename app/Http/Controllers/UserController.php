@@ -30,9 +30,19 @@ class UserController extends Controller
             });
         }
 
-        $users = $query->paginate(15)->withQueryString();
+        if ($request->filled('group_id')) {
+            $query->where('group_id', $request->integer('group_id'));
+        }
 
-        return view('register.users.index-users', compact('users'));
+        $status = $request->string('status')->toString();
+        if (in_array($status, ['active', 'inactive'], true)) {
+            $query->where('is_active', $status === 'active');
+        }
+
+        $users = $query->paginate(15)->withQueryString();
+        $groups = Group::orderBy('description')->get();
+
+        return view('register.users.index-users', compact('users', 'groups'));
     }
 
     //Exibe os dados do usuário (conta do usuário logado ou por ID)

@@ -8,16 +8,14 @@
 <html lang="pt-BR">
 <head>
     <meta charset="UTF-8">
+    @include('layouts.partials.theme')
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Minha conta — Chamados</title>
     @vite(['resources/css/components/account.css'])
 </head>
 <body class="account-page">
+    @include('layouts.partials.page-header', ['title' => 'Minha conta'])
     <div class="account-container">
-        <header class="account-header">
-            <h1>Minha conta</h1>
-            <p>Informações do seu perfil no sistema.</p>
-        </header>
 
         <section class="account-profile">
             <div class="account-avatar">{{ $initials }}</div>
@@ -25,7 +23,7 @@
                 <h2>{{ $user->name }}</h2>
                 <p>{{ $user->email }}</p>
                 @if ($user->is_active)
-                    <span class="account-badge account-badge--active">Ativo</span>
+                    @include('layouts.partials.badge', ['variant' => 'active', 'label' => 'Ativo'])
                 @endif
             </div>
         </section>

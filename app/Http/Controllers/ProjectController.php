@@ -24,6 +24,11 @@ class ProjectController extends Controller
             $query->where('name', 'like', "%{$search}%");
         }
 
+        $status = $request->string('status')->toString();
+        if (in_array($status, ['active', 'inactive'], true)) {
+            $query->where('is_active', $status === 'active');
+        }
+
         $projects = $query->paginate(15)->withQueryString();
 
         return view('register.projects.index-projects', compact('projects'));

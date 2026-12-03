@@ -2,6 +2,7 @@
 <html lang="pt-BR">
 <head>
     <meta charset="UTF-8">
+    @include('layouts.partials.theme')
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     @include('layouts.partials.favicon')
     <title>Chamados</title>
@@ -13,7 +14,7 @@
             <div class="app-sidebar-header">
                 <div class="app-sidebar-logo">
                     <img
-                        src="{{ asset('images/logo_tickets_menu.png') }}"
+                        src="{{ asset('images/logo_tickets_menu.svg') }}"
                         alt="Chamados.TI"
                         class="app-sidebar-logo-img"
                     >
@@ -116,7 +117,6 @@
                         <path stroke-linecap="round" stroke-linejoin="round" d="M3.75 6.75h16.5M3.75 12h16.5m-16.5 5.25h16.5" />
                     </svg>
                 </button>
-                <span class="app-topbar-title" id="topbar-title">Home</span>
             </header>
 
             <div class="app-content">
@@ -135,7 +135,6 @@
         const sidebar = document.getElementById('sidebar');
         const overlay = document.getElementById('sidebar-overlay');
         const menuToggle = document.getElementById('menu-toggle');
-        const topbarTitle = document.getElementById('topbar-title');
         const navLinks = document.querySelectorAll('.app-nav-link[data-frame-link]');
         const subLinks = document.querySelectorAll('.app-nav-sublink[data-frame-link]');
         const userFrameLinks = document.querySelectorAll('.app-user-submenu-link[data-frame-link]');
@@ -190,7 +189,6 @@
             link.addEventListener('click', () => {
                 clearNavActive();
                 link.classList.add('is-active');
-                topbarTitle.textContent = link.textContent.trim();
                 closeRegisterSubmenu();
                 closeSidebar();
             });
@@ -202,7 +200,6 @@
                 link.classList.add('is-active');
                 registerNavGroup?.classList.add('is-active');
                 openRegisterSubmenu();
-                topbarTitle.textContent = link.textContent.trim();
                 closeSidebar();
             });
         });
@@ -210,7 +207,6 @@
         userFrameLinks.forEach(link => {
             link.addEventListener('click', () => {
                 clearNavActive();
-                topbarTitle.textContent = 'Minha conta';
                 closeUserSubmenu();
                 closeSidebar();
             });

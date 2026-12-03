@@ -5,19 +5,16 @@
 <html lang="pt-BR">
 <head>
     <meta charset="UTF-8">
+    @include('layouts.partials.theme')
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>{{ $isEdit ? 'Editar projeto' : 'Novo projeto' }} — Chamados</title>
     @vite(['resources/css/components/form-page.css'])
 </head>
 <body class="form-page">
+    @include('layouts.partials.page-header', ['title' => $isEdit ? 'Editar projeto' : 'Novo projeto'])
     <div class="form-page-container">
-        <header class="form-page-header">
-            <h1>{{ $isEdit ? 'Editar projeto' : 'Novo projeto' }}</h1>
-            <p>{{ $isEdit ? 'Atualize os dados do projeto.' : 'Preencha os dados para cadastrar um novo projeto.' }}</p>
-        </header>
 
-        <div class="form-page-card">
-            @if ($errors->any())
+        @if ($errors->any())
                 <div class="form-page-alert form-page-alert--error">
                     <strong>Verifique os campos abaixo:</strong>
                     <ul>
@@ -38,7 +35,9 @@
                     @method('PUT')
                 @endif
 
-                <div class="form-page-grid">
+                <section class="form-page-section">
+                    <h2 class="form-page-section-title">Dados do projeto</h2>
+                    <div class="form-page-grid">
                     <div class="form-page-field">
                         <label for="name">Nome</label>
                         <input
@@ -66,7 +65,8 @@
                             <span>Projeto ativo</span>
                         </label>
                     </div>
-                </div>
+                    </div>
+                </section>
             </form>
 
             <div class="form-page-actions">
@@ -84,13 +84,12 @@
                 @endif
 
                 <div class="form-page-actions-group">
-                    <a href="{{ route('register.projects.index') }}" class="form-page-btn form-page-btn--secondary">Cancelar</a>
+                    <a href="{{ route('register.projects.index') }}" class="form-page-btn form-page-btn--secondary">Voltar</a>
                     <button type="submit" form="project-form" class="form-page-btn form-page-btn--primary">
                         {{ $isEdit ? 'Salvar alterações' : 'Cadastrar projeto' }}
                     </button>
                 </div>
             </div>
-        </div>
 
         @if ($isEdit)
             @include('histories.partials.audit-list', ['histories' => $histories ?? collect()])

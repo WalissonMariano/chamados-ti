@@ -219,6 +219,7 @@ class DemoSeeder extends Seeder
                 'description' => 'Ao tentar exportar o relatório de contas a pagar do período mensal, o sistema retorna "Erro interno ao processar consulta" quando o filtro por centro de custo é aplicado.',
                 'severity' => 'critical',
                 'status' => 'open',
+                'visibility' => 'private',
                 'reporter_id' => $carlosId,
                 'assignee_id' => null,
                 'requested_at' => $now->copy()->subDays(2)->setTime(11, 40),

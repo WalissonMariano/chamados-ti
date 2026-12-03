@@ -14,7 +14,9 @@ class TaskStatsService
     {
         $projectIds = $user->projects()->pluck('projects.id');
 
-        return Task::query()->whereIn('project_id', $projectIds);
+        return Task::query()
+            ->whereIn('project_id', $projectIds)
+            ->visibleTo($user);
     }
 
     public function countByStatus(User $user): array

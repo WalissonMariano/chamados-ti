@@ -6,46 +6,54 @@ alwaysApply: false
 
 # Tema visual
 
-Não há tema claro/escuro nem arquivo único de variáveis. Cada tela tem o seu CSS
-em `resources/css/`, carregado com `@vite`. Repita os hex já usados naquela
-folha. Não crie variáveis novas e não use `!important` para sobrescrever a página.
+Há tema claro e escuro, no mesmo esquema do Square UI (payrolls). O claro é o
+padrão. O escuro usa `html[data-theme="dark"]`.
+
+As cores ficam em `resources/css/theme.css`. Cada folha importa esse arquivo.
+Use `var(--background)`, `var(--foreground)`, `var(--card)`, `var(--muted)`,
+`var(--primary)` e as outras variáveis de lá. Não crie variável nova e não use
+`!important`.
+
+O script `@include('layouts.partials.theme')` lê `localStorage` (`chamados-theme`)
+antes da pintura. O botão é `@include('layouts.partials.theme-toggle')`, na faixa
+do título de cada página e no login. Ele grava a escolha e aplica no iframe.
 
 Fonte de todas as telas: `'Segoe UI', system-ui, -apple-system, sans-serif`.
 
-## Superfícies
+## Claro
 
-| Uso | Cor |
-|---|---|
-| Fundo da página | `#f1f5f9` |
-| Card e toolbar | `#ffffff`, borda `#e2e8f0`, raio 10px |
-| Texto | `#0f172a` |
-| Texto secundário | `#64748b` |
-| Menu lateral | `#2C2C2C`, texto `#cbd5e1` |
-| Painel do login | `#14532d` |
-
-## Ações
-
-Botão principal: fundo e borda `#16a34a`, texto `#ffffff`. Hover `#15803d`.
-Secundário: fundo `#f8fafc`, borda `#e2e8f0`, texto `#475569`.
-Perigo: texto `#dc2626`, borda `#fecaca`, fundo branco. Raio dos botões: 8px.
-
-Classes: `.index-page-btn`, `.form-page-btn--primary`, `--secondary` e `--danger`.
-
-## Status e severidade
-
-Reutilize o badge da listagem. Não invente outra cor para o mesmo estado.
-
-| Estado | Fundo | Texto |
+| Uso | Variável | Cor |
 |---|---|---|
-| Aberta / ativo | `#dcfce7` | `#15803d` |
-| Em andamento | `#e0f2fe` | `#0369a1` |
-| Resolvida, fechada, inativo | `#f1f5f9` | `#475569` ou `#64748b` |
-| Severidade média | `#fef9c3` | `#a16207` |
-| Alta | `#ffedd5` | `#c2410c` |
-| Crítica | `#fee2e2` | `#b91c1c` |
+| Página | `--background` | `#ffffff` |
+| Área do menu | `--canvas` | `#fafafa` |
+| Menu | `--sidebar` | `#fafafa`, item ativo `--sidebar-active` |
+| Card | `--card` | `#ffffff`, borda `--border` |
+| Texto | `--foreground` | `#171717` |
+| Texto secundário | `--muted-foreground` | `#737373` |
+| Botão principal | `--primary` | `#171717`, texto `--primary-foreground` |
+
+## Escuro
+
+Página `#171717`, card `#262626`, menu `#1c1c1c`, texto `#fafafa`. O botão
+principal inverte: fundo `#e5e5e5`, texto `#171717`.
+
+## Etiquetas
+
+Use `@include('layouts.partials.badge', ['variant' => ..., 'label' => ...])`.
+A classe é `.app-badge`: borda, raio 4px, texto 0.75rem peso 500 e um ícone de 14px.
+O texto não muda no escuro; o fundo e a borda mudam.
+
+| Variante | Claro | Escuro |
+|---|---|---|
+| Aberta, ativo, pública | fundo `#ecfdf5`, borda `#a7f3d0`, texto `#059669` | fundo `rgba(6, 78, 59, 0.3)`, borda `#065f46` |
+| Em andamento | fundo `#eff6ff`, borda `#bfdbfe`, texto `#2563eb` | fundo `rgba(23, 37, 84, 0.3)`, borda `#1e40af` |
+| Média | fundo `#fffbeb`, borda `#fde68a`, texto `#d97706` | fundo `rgba(69, 26, 3, 0.3)`, borda `#92400e` |
+| Alta | fundo `#fff7ed`, borda `#fed7aa`, texto `#ea580c` | fundo `rgba(67, 20, 7, 0.3)`, borda `#9a3412` |
+| Crítica | fundo `#fef2f2`, borda `#fecaca`, texto `#dc2626` | fundo `rgba(69, 10, 10, 0.3)`, borda `#991b1b` |
+| Resolvida, fechada, baixa, inativa, privada | `var(--muted)`, borda `var(--border)`, texto `var(--muted-foreground)` | as mesmas variáveis |
 
 ## Logos
 
-Menu: `public/images/logo_tickets_menu.png`. Login: `logo_tickets_sem_fundo.png`
-e a ilustração `login-brand.png`. Favicon: `@include('layouts.partials.favicon')`.
-Sempre via `{{ asset(...) }}`.
+Menu: `public/images/logo_tickets_menu.svg`, direto na barra. Preta no tema claro e branca no escuro.
+Login: `logo_tickets_menu.svg` no formulário, preta no tema claro e branca no escuro. A ilustração `login-brand.png` continua no painel `#171717`.
+Favicon: `@include('layouts.partials.favicon')`. Sempre via `{{ asset(...) }}`.

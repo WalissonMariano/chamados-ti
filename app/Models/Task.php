@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -21,6 +22,7 @@ class Task extends Model
         'assignee_id',
         'severity',
         'status',
+        'visibility',
         'title',
         'description',
         'attachment',
@@ -30,6 +32,33 @@ class Task extends Model
         'requested_at' => 'datetime',
         'resolved_at' => 'datetime',
     ];
+
+    public function scopeVisibleTo(Builder $query, User $user): Builder
+    {
+        if ($user->isInGroup('ADMIN', 'SUPORTE')) {
+            return $query;
+        }
+
+        return $query->where(function (Builder $visibilityQuery) use ($user) {
+            $visibilityQuery->where('visibility', 'public')
+                ->orWhere('reporter_id', $user->id)
+                ->orWhere('assignee_id', $user->id);
+        });
+    }
+
+    public function isVisibleTo(User $user): bool
+    {
+        if ($user->isInGroup('ADMIN', 'SUPORTE')) {
+            return true;
+        }
+
+        if ($this->visibility === 'public') {
+            return true;
+        }
+
+        return (int) $this->reporter_id === (int) $user->id
+            || (int) ($this->assignee_id ?? 0) === (int) $user->id;
+    }
 
     public function project(): BelongsTo
     {

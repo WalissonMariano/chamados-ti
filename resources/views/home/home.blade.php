@@ -6,27 +6,19 @@
         'closed' => 'Fechada',
     ];
 
-    $statusBadgeClasses = [
-        'open' => 'home-badge--open',
-        'in_progress' => 'home-badge--progress',
-        'resolved' => 'home-badge--resolved',
-        'closed' => 'home-badge--closed',
-    ];
 @endphp
 <!DOCTYPE html>
 <html lang="pt-BR">
 <head>
     <meta charset="UTF-8">
+    @include('layouts.partials.theme')
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Home — Chamados</title>
     @vite(['resources/css/components/home.css'])
 </head>
 <body class="home-page">
+    @include('layouts.partials.page-header', ['title' => 'Bem-vindo de volta'])
     <div class="home-container">
-        <header class="home-header">
-            <h1>Bem-vindo de volta</h1>
-            <p>Gerencie suas solicitações e acompanhe o andamento das tarefas.</p>
-        </header>
 
         <section class="home-stats">
             <div class="home-stat-card">
@@ -117,9 +109,7 @@
                                     </strong>
                                     <span>#{{ $task->code }} · {{ $task->project?->name ?? '—' }}</span>
                                 </div>
-                                <span class="home-badge {{ $statusBadgeClasses[$task->status] ?? 'home-badge--open' }}">
-                                    {{ $statusLabels[$task->status] ?? $task->status }}
-                                </span>
+                                @include('layouts.partials.badge', ['variant' => $task->status, 'label' => $statusLabels[$task->status] ?? $task->status])
                             </li>
                         @endforeach
                     </ul>

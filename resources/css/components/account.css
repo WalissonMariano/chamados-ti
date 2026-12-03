@@ -1,3 +1,5 @@
+@import '../theme.css';
+
 *,
 *::before,
 *::after {
@@ -8,15 +10,15 @@
 
 body.account-page {
     font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
-    background: #f1f5f9;
-    color: #0f172a;
+    background: var(--background);
+    color: var(--foreground);
     min-height: 100vh;
 }
 
 .account-container {
     max-width: 800px;
     margin: 0 auto;
-    padding: 2rem 1.5rem;
+    padding: 1rem;
 }
 
 .account-header {
@@ -26,81 +28,68 @@ body.account-page {
 .account-header h1 {
     font-size: 1.5rem;
     font-weight: 700;
-    color: #0f172a;
+    color: var(--foreground);
     margin-bottom: 0.35rem;
 }
 
 .account-header p {
-    font-size: 0.9rem;
-    color: #64748b;
+    font-size: 0.85rem;
+    color: var(--muted-foreground);
 }
 
 .account-profile {
     display: flex;
     align-items: center;
-    gap: 1.25rem;
-    padding: 1.5rem;
-    background: #ffffff;
-    border: 1px solid #e2e8f0;
+    gap: 0.85rem;
+    padding: 1rem;
+    background: var(--card);
+    border: 1px solid var(--border);
     border-radius: 10px;
     margin-bottom: 1rem;
 }
 
 .account-avatar {
-    width: 72px;
-    height: 72px;
+    width: 56px;
+    height: 56px;
     border-radius: 50%;
-    background: #16a34a;
+    background: var(--primary);
     display: flex;
     align-items: center;
     justify-content: center;
     font-size: 1.75rem;
     font-weight: 700;
-    color: #ffffff;
+    color: var(--primary-foreground);
     flex-shrink: 0;
 }
 
 .account-profile-info h2 {
     font-size: 1.15rem;
     font-weight: 700;
-    color: #0f172a;
+    color: var(--foreground);
     margin-bottom: 0.2rem;
 }
 
 .account-profile-info p {
     font-size: 0.85rem;
-    color: #64748b;
+    color: var(--muted-foreground);
     margin-bottom: 0.5rem;
 }
 
-.account-badge {
-    display: inline-block;
-    font-size: 0.68rem;
-    font-weight: 600;
-    padding: 0.2rem 0.6rem;
-    border-radius: 20px;
-}
-
-.account-badge--active {
-    background: #dcfce7;
-    color: #15803d;
-}
-
 .account-card {
-    background: #ffffff;
-    border: 1px solid #e2e8f0;
+    background: var(--card);
+    border: 1px solid var(--border);
     border-radius: 10px;
-    padding: 1.25rem;
+    padding: 1rem;
     margin-bottom: 1rem;
 }
 
 .account-card h3 {
-    font-size: 0.95rem;
+    font-size: 0.85rem;
     font-weight: 600;
-    color: #0f172a;
+    color: var(--foreground);
     margin-bottom: 1rem;
     padding-bottom: 0.75rem;
-    border-bottom: 1px solid #f1f5f9;
+    border-bottom: 1px solid var(--row-line);
 }
 
 .account-details {
@@ -115,13 +104,13 @@ body.account-page {
     font-weight: 600;
     text-transform: uppercase;
     letter-spacing: 0.04em;
-    color: #94a3b8;
+    color: var(--ring);
     margin-bottom: 0.25rem;
 }
 
 .account-field span {
-    font-size: 0.9rem;
-    color: #334155;
+    font-size: 0.85rem;
+    color: var(--foreground);
     font-weight: 500;
 }
 
@@ -137,24 +126,24 @@ body.account-page {
     align-items: center;
     gap: 0.65rem;
     padding: 0.65rem 0.75rem;
-    background: #f8fafc;
-    border: 1px solid #e2e8f0;
-    border-radius: 8px;
+    background: var(--muted);
+    border: 1px solid var(--border);
+    border-radius: 6px;
     font-size: 0.85rem;
     font-weight: 500;
-    color: #334155;
+    color: var(--foreground);
 }
 
 .account-project-item svg {
     width: 16px;
     height: 16px;
-    color: #16a34a;
+    color: var(--foreground);
     flex-shrink: 0;
 }
 
 @media (max-width: 600px) {
     .account-container {
-        padding: 1.25rem 1rem;
+        padding: 0.75rem;
     }
 
     .account-profile {
