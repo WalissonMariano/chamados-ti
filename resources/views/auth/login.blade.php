@@ -12,10 +12,11 @@
 <body class="login-page">
     <div class="login-panel">
         <aside class="login-brand">
+            <div class="login-brand-grid" aria-hidden="true"></div>
             <img
-                src="{{ asset('images/login-brand.png') }}"
-                alt="Ilustração do sistema de chamados"
-                class="login-brand-image"
+                src="{{ asset('images/logo_tickets_menu.svg') }}"
+                alt="Chamados.TI"
+                class="login-brand-logo"
             >
         </aside>
 

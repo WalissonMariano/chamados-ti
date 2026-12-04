@@ -25,17 +25,30 @@ body.login-page {
 .login-brand {
     flex: 1;
     position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: center;
     overflow: hidden;
     min-height: 100vh;
+    background: #171717;
 }
 
-.login-brand-image {
+.login-brand-grid {
     position: absolute;
     inset: 0;
-    width: 100%;
-    height: 100%;
-    object-fit: cover;
-    object-position: center;
+    background-image:
+        linear-gradient(to right, rgba(255, 255, 255, 0.08) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(255, 255, 255, 0.08) 1px, transparent 1px);
+    background-size: 40px 40px;
+    -webkit-mask-image: radial-gradient(ellipse at center, #000 20%, transparent 75%);
+    mask-image: radial-gradient(ellipse at center, #000 20%, transparent 75%);
+}
+
+.login-brand-logo {
+    position: relative;
+    width: min(280px, 70%);
+    height: auto;
+    filter: brightness(0) invert(1);
 }
 
 .login-form-panel {

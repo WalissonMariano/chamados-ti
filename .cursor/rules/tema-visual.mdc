@@ -55,5 +55,5 @@ O texto não muda no escuro; o fundo e a borda mudam.
 ## Logos
 
 Menu: `public/images/logo_tickets_menu.svg`, direto na barra. Preta no tema claro e branca no escuro.
-Login: `logo_tickets_menu.svg` no formulário, preta no tema claro e branca no escuro. A ilustração `login-brand.png` continua no painel `#171717`.
+Login: `logo_tickets_menu.svg` no formulário, preta no tema claro e branca no escuro. O painel da esquerda fica `#171717`, com grade em CSS e o mesmo logo em branco.
 Favicon: `@include('layouts.partials.favicon')`. Sempre via `{{ asset(...) }}`.

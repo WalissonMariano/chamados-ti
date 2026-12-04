@@ -88,6 +88,12 @@ body.form-page {
     grid-column: 1 / -1;
 }
 
+.form-page-divider {
+    grid-column: 1 / -1;
+    margin-top: 0.35rem;
+    border-top: 1px solid var(--border);
+}
+
 .form-page-field label {
     display: block;
     font-size: 0.75rem;
@@ -233,36 +239,31 @@ body.form-page {
     color: var(--foreground);
 }
 
-.form-page-situation {
-    padding: 0.85rem;
-    background: var(--muted);
-    border: 1px solid var(--border);
-    border-radius: 8px;
-}
-
-.form-page-facts {
-    display: grid;
-    grid-template-columns: repeat(3, 1fr);
-    gap: 0.75rem 1rem;
-}
-
-.form-page-fact span {
-    display: block;
-    margin-bottom: 0.2rem;
-    font-size: 0.75rem;
-    font-weight: 500;
-    color: var(--muted-foreground);
-}
-
-.form-page-fact strong {
-    display: block;
+.form-page-value {
     font-size: 0.8rem;
     font-weight: 500;
+    line-height: 32px;
     color: var(--foreground);
 }
 
-.form-page-fact .app-badge--dot,
-html[data-theme="dark"] .form-page-fact .app-badge--dot {
+.form-page-value--block {
+    display: block;
+    line-height: 1.4;
+    white-space: pre-wrap;
+}
+
+.form-page-value a {
+    color: var(--foreground);
+    font-weight: 600;
+    text-decoration: none;
+}
+
+.form-page-value a:hover {
+    text-decoration: underline;
+}
+
+.form-page-field .app-badge--dot,
+html[data-theme="dark"] .form-page-field .app-badge--dot {
     display: inline-flex;
     align-items: center;
     gap: 0.4rem;
@@ -275,20 +276,9 @@ html[data-theme="dark"] .form-page-fact .app-badge--dot {
     color: var(--foreground);
 }
 
-.form-page-fact .app-badge-dot {
+.form-page-field .app-badge-dot {
     display: block;
     margin-bottom: 0;
-}
-
-.form-page-fact--full {
-    grid-column: 1 / -1;
-}
-
-.form-page-fact p {
-    font-size: 0.8rem;
-    line-height: 1.4;
-    color: var(--foreground);
-    white-space: pre-wrap;
 }
 
 .form-page-history-empty {
@@ -619,10 +609,6 @@ html[data-theme="dark"] .form-page-fact .app-badge--dot {
 }
 
 @media (max-width: 1024px) {
-    .form-page-grid--cols-3 {
-        grid-template-columns: repeat(2, 1fr);
-    }
-
     .form-repeater-note-grid {
         grid-template-columns: 1fr;
     }
@@ -652,10 +638,6 @@ html[data-theme="dark"] .form-page-fact .app-badge--dot {
         align-items: stretch;
         width: 100%;
         margin-left: 0;
-    }
-
-    .form-page-facts {
-        grid-template-columns: 1fr;
     }
 
     .form-page-actions--top,

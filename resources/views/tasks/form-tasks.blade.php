@@ -164,195 +164,195 @@
                     <input type="hidden" name="visibility" value="{{ $task->visibility }}">
                     <input type="hidden" name="title" value="{{ $task->title }}">
                     <input type="hidden" name="description" value="{{ $task->description }}">
-                @else
-                    <section class="form-page-section">
-                        <h2 class="form-page-section-title">Dados do chamado</h2>
-                        <div class="form-page-grid">
-                    <div class="form-page-field">
-                        <label for="project_id">Projeto</label>
-                            <select
-                                id="project_id"
-                                name="project_id"
-                                class="@error('project_id') is-invalid @enderror"
-                                required
-                            >
-                                <option value="">Selecione um projeto</option>
-                                @foreach ($projects as $project)
-                                    <option
-                                        value="{{ $project->id }}"
-                                        @selected(old('project_id', $task->project_id ?? '') == $project->id)
-                                    >
-                                        {{ $project->name }}
-                                    </option>
-                                @endforeach
-                            </select>
-                            @error('project_id')
-                                <span class="form-page-error">{{ $message }}</span>
-                            @enderror
-                    </div>
-
-                    <div class="form-page-field">
-                        <label for="title">Título</label>
-                        <input
-                            type="text"
-                            id="title"
-                            name="title"
-                            value="{{ old('title', $task->title ?? '') }}"
-                            class="@error('title') is-invalid @enderror"
-                            required
-                        >
-                        @error('title')
-                            <span class="form-page-error">{{ $message }}</span>
-                        @enderror
-                    </div>
-
-                    <div class="form-page-field">
-                        <label for="severity">Gravidade</label>
-                            <select
-                                id="severity"
-                                name="severity"
-                                class="@error('severity') is-invalid @enderror"
-                                required
-                            >
-                                @foreach ($severityLabels as $value => $label)
-                                    <option
-                                        value="{{ $value }}"
-                                        @selected(old('severity', $task->severity ?? 'medium') === $value)
-                                    >
-                                        {{ $label }}
-                                    </option>
-                                @endforeach
-                            </select>
-                            @error('severity')
-                                <span class="form-page-error">{{ $message }}</span>
-                            @enderror
-                    </div>
-
-                    <div class="form-page-field">
-                        <label for="visibility">Visibilidade</label>
-                            <select
-                                id="visibility"
-                                name="visibility"
-                                class="@error('visibility') is-invalid @enderror"
-                                required
-                            >
-                                @foreach ($visibilityLabels as $value => $label)
-                                    <option
-                                        value="{{ $value }}"
-                                        @selected(old('visibility', $isEdit ? ($task->visibility ?? 'public') : 'public') === $value)
-                                    >
-                                        {{ $label }}
-                                    </option>
-                                @endforeach
-                            </select>
-                            @error('visibility')
-                                <span class="form-page-error">{{ $message }}</span>
-                            @enderror
-                    </div>
-
-                    <div class="form-page-field form-page-field--full">
-                        <label for="description">Descrição</label>
-                        <textarea
-                            id="description"
-                            name="description"
-                            rows="5"
-                            class="@error('description') is-invalid @enderror"
-                            required
-                        >{{ old('description', $task->description ?? '') }}</textarea>
-                        @error('description')
-                            <span class="form-page-error">{{ $message }}</span>
-                        @enderror
-                    </div>
-
-                    <div class="form-page-field form-page-field--full">
-                        <label for="attachment">Anexo</label>
-                        <input
-                            type="file"
-                            id="attachment"
-                            name="attachment"
-                            class="form-page-file @error('attachment') is-invalid @enderror"
-                        >
-                        <span class="form-page-hint">Opcional. Formatos: PDF, imagens, Word, Excel, ZIP (máx. 10 MB).</span>
-                        @if ($isEdit && $task->attachment)
-                            <div class="form-page-current-file">
-                                <span>Anexo atual:</span>
-                                <a href="{{ asset('storage/' . $task->attachment) }}" target="_blank" rel="noopener">
-                                    {{ basename($task->attachment) }}
-                                </a>
-                            </div>
-                        @endif
-                        @error('attachment')
-                            <span class="form-page-error">{{ $message }}</span>
-                        @enderror
-                    </div>
-                        </div>
-                    </section>
                 @endif
 
                 <section class="form-page-section">
-                    <h2 class="form-page-section-title">Situação</h2>
-                    <div class="form-page-situation">
-                        <dl class="form-page-facts">
-                            <div class="form-page-fact">
-                                <span>Código</span>
-                                <strong>#{{ $isEdit ? $task->code : ($nextCode ?? '—') }}</strong>
-                                @unless ($isEdit)
-                                    <span class="form-page-hint">Próximo número sequencial do sistema (atribuído ao salvar).</span>
-                                @endunless
-                            </div>
-                            <div class="form-page-fact">
-                                <span>Status</span>
-                                @include('layouts.partials.badge', ['variant' => $isEdit ? $task->status : 'open', 'label' => $statusDisplay, 'dot' => true])
-                            </div>
-                            <div class="form-page-fact">
-                                <span>Gravidade</span>
-                                @include('layouts.partials.badge', ['variant' => $isEdit ? ($task->severity ?? 'medium') : 'medium', 'label' => $severityDisplay, 'dot' => true])
-                            </div>
-                            <div class="form-page-fact">
-                                <span>Solicitante</span>
-                                <strong>{{ $reporterName }}</strong>
-                            </div>
-                            <div class="form-page-fact">
-                                <span>Responsável</span>
-                                <strong>{{ $assigneeName }}</strong>
-                            </div>
-                            <div class="form-page-fact">
-                                <span>Data da solicitação</span>
-                                <strong>{{ $requestedAtDisplay }}</strong>
-                            </div>
-                            <div class="form-page-fact">
-                                <span>Data da resolução</span>
-                                <strong>{{ $resolvedAtDisplay }}</strong>
-                            </div>
+                    <h2 class="form-page-section-title">Dados do chamado</h2>
+                    <div class="form-page-grid form-page-grid--cols-3">
+                        <div class="form-page-field">
+                            <label>Código</label>
+                            <p class="form-page-value">#{{ $isEdit ? $task->code : ($nextCode ?? '—') }}</p>
+                            @unless ($isEdit)
+                                <span class="form-page-hint">Próximo número sequencial do sistema (atribuído ao salvar).</span>
+                            @endunless
+                        </div>
+
+                        <div class="form-page-field">
+                            <label for="project_id">Projeto</label>
                             @if ($isTaskLocked)
-                                <div class="form-page-fact">
-                                    <span>Projeto</span>
-                                    <strong>{{ $projectName }}</strong>
-                                </div>
-                                <div class="form-page-fact">
-                                    <span>Visibilidade</span>
-                                    <strong>{{ $visibilityDisplay }}</strong>
-                                </div>
-                                <div class="form-page-fact form-page-fact--full">
-                                    <span>Título</span>
-                                    <strong>{{ $task->title }}</strong>
-                                </div>
-                                <div class="form-page-fact form-page-fact--full">
-                                    <span>Descrição</span>
-                                    <p>{{ $task->description }}</p>
-                                </div>
-                                <div class="form-page-fact form-page-fact--full">
-                                    <span>Anexo</span>
-                                    @if ($task->attachment)
+                                <p class="form-page-value">{{ $projectName }}</p>
+                            @else
+                                <select
+                                    id="project_id"
+                                    name="project_id"
+                                    class="@error('project_id') is-invalid @enderror"
+                                    required
+                                >
+                                    <option value="">Selecione um projeto</option>
+                                    @foreach ($projects as $project)
+                                        <option
+                                            value="{{ $project->id }}"
+                                            @selected(old('project_id', $task->project_id ?? '') == $project->id)
+                                        >
+                                            {{ $project->name }}
+                                        </option>
+                                    @endforeach
+                                </select>
+                                @error('project_id')
+                                    <span class="form-page-error">{{ $message }}</span>
+                                @enderror
+                            @endif
+                        </div>
+
+                        <div class="form-page-field">
+                            <label for="severity">Gravidade</label>
+                            @if ($isTaskLocked)
+                                @include('layouts.partials.badge', ['variant' => $task->severity ?? 'medium', 'label' => $severityDisplay, 'dot' => true])
+                            @else
+                                <select
+                                    id="severity"
+                                    name="severity"
+                                    class="@error('severity') is-invalid @enderror"
+                                    required
+                                >
+                                    @foreach ($severityLabels as $value => $label)
+                                        <option
+                                            value="{{ $value }}"
+                                            @selected(old('severity', $task->severity ?? 'medium') === $value)
+                                        >
+                                            {{ $label }}
+                                        </option>
+                                    @endforeach
+                                </select>
+                                @error('severity')
+                                    <span class="form-page-error">{{ $message }}</span>
+                                @enderror
+                            @endif
+                        </div>
+
+                        <div class="form-page-field">
+                            <label for="visibility">Visibilidade</label>
+                            @if ($isTaskLocked)
+                                <p class="form-page-value">{{ $visibilityDisplay }}</p>
+                            @else
+                                <select
+                                    id="visibility"
+                                    name="visibility"
+                                    class="@error('visibility') is-invalid @enderror"
+                                    required
+                                >
+                                    @foreach ($visibilityLabels as $value => $label)
+                                        <option
+                                            value="{{ $value }}"
+                                            @selected(old('visibility', $isEdit ? ($task->visibility ?? 'public') : 'public') === $value)
+                                        >
+                                            {{ $label }}
+                                        </option>
+                                    @endforeach
+                                </select>
+                                @error('visibility')
+                                    <span class="form-page-error">{{ $message }}</span>
+                                @enderror
+                            @endif
+                        </div>
+
+                        <div class="form-page-field">
+                            <label>Status</label>
+                            @include('layouts.partials.badge', ['variant' => $isEdit ? $task->status : 'open', 'label' => $statusDisplay, 'dot' => true])
+                        </div>
+
+                        <div class="form-page-field">
+                            <label>Solicitante</label>
+                            <p class="form-page-value">{{ $reporterName }}</p>
+                        </div>
+
+                        <div class="form-page-field">
+                            <label>Responsável</label>
+                            <p class="form-page-value">{{ $assigneeName }}</p>
+                        </div>
+
+                        <div class="form-page-field">
+                            <label>Data da solicitação</label>
+                            <p class="form-page-value">{{ $requestedAtDisplay }}</p>
+                        </div>
+
+                        <div class="form-page-field">
+                            <label>Data da resolução</label>
+                            <p class="form-page-value">{{ $resolvedAtDisplay }}</p>
+                        </div>
+
+                        <div class="form-page-divider" aria-hidden="true"></div>
+
+                        <div class="form-page-field form-page-field--full">
+                            <label for="title">Título</label>
+                            @if ($isTaskLocked)
+                                <p class="form-page-value">{{ $task->title }}</p>
+                            @else
+                                <input
+                                    type="text"
+                                    id="title"
+                                    name="title"
+                                    value="{{ old('title', $task->title ?? '') }}"
+                                    class="@error('title') is-invalid @enderror"
+                                    required
+                                >
+                                @error('title')
+                                    <span class="form-page-error">{{ $message }}</span>
+                                @enderror
+                            @endif
+                        </div>
+
+                        <div class="form-page-field form-page-field--full">
+                            <label for="description">Descrição</label>
+                            @if ($isTaskLocked)
+                                <p class="form-page-value form-page-value--block">{{ $task->description }}</p>
+                            @else
+                                <textarea
+                                    id="description"
+                                    name="description"
+                                    rows="5"
+                                    class="@error('description') is-invalid @enderror"
+                                    required
+                                >{{ old('description', $task->description ?? '') }}</textarea>
+                                @error('description')
+                                    <span class="form-page-error">{{ $message }}</span>
+                                @enderror
+                            @endif
+                        </div>
+
+                        <div class="form-page-field form-page-field--full">
+                            <label for="attachment">Anexo</label>
+                            @if ($isTaskLocked)
+                                @if ($task->attachment)
+                                    <p class="form-page-value">
                                         <a href="{{ asset('storage/' . $task->attachment) }}" target="_blank" rel="noopener">
                                             {{ basename($task->attachment) }}
                                         </a>
-                                    @else
-                                        <strong>Nenhum anexo</strong>
-                                    @endif
-                                </div>
+                                    </p>
+                                @else
+                                    <p class="form-page-value">Nenhum anexo</p>
+                                @endif
+                            @else
+                                <input
+                                    type="file"
+                                    id="attachment"
+                                    name="attachment"
+                                    class="form-page-file @error('attachment') is-invalid @enderror"
+                                >
+                                <span class="form-page-hint">Opcional. Formatos: PDF, imagens, Word, Excel, ZIP (máx. 10 MB).</span>
+                                @if ($isEdit && $task->attachment)
+                                    <div class="form-page-current-file">
+                                        <span>Anexo atual:</span>
+                                        <a href="{{ asset('storage/' . $task->attachment) }}" target="_blank" rel="noopener">
+                                            {{ basename($task->attachment) }}
+                                        </a>
+                                    </div>
+                                @endif
+                                @error('attachment')
+                                    <span class="form-page-error">{{ $message }}</span>
+                                @enderror
                             @endif
-                        </dl>
+                        </div>
                     </div>
                 </section>
             </form>
