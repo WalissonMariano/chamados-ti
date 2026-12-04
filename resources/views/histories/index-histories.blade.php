@@ -7,6 +7,7 @@
         '' => 'Todos os registros',
         'user' => 'Usuários',
         'project' => 'Projetos',
+        'category' => 'Categorias',
         'task' => 'Tarefas',
         'task_note' => 'Anotações',
     ];

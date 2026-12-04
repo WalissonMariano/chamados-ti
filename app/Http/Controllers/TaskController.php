@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\Category;
 use App\Models\History;
 use App\Models\Task;
 use App\Models\User;
@@ -25,7 +26,7 @@ class TaskController extends Controller
     //Busca todas as tarefas
     public function index(Request $request): View
     {
-        $query = Task::with(['project', 'reporter', 'assignee'])
+        $query = Task::with(['project', 'category', 'reporter', 'assignee'])
             ->visibleTo($request->user())
             ->orderByDesc('requested_at');
 
@@ -58,10 +59,11 @@ class TaskController extends Controller
     public function create(Request $request): View
     {
         $projects = $this->projectsForUser($request);
+        $categories = $this->categoriesForTask();
         $users = User::orderBy('name')->get();
         $nextCode = $this->peekNextCode();
 
-        return view('tasks.form-tasks', compact('projects', 'users', 'nextCode'));
+        return view('tasks.form-tasks', compact('projects', 'categories', 'users', 'nextCode'));
     }
 
     //Cria uma nova tarefa
@@ -69,6 +71,7 @@ class TaskController extends Controller
     {
         $validated = $request->validate([
             'project_id' => ['required', 'exists:projects,id', Rule::in($this->userProjectIds($request))],
+            'category_id' => ['required', 'integer', Rule::in($this->categoryIdsForTask())],
             'title' => ['required', 'string', 'max:255'],
             'description' => ['required', 'string'],
             'severity' => ['required', Rule::in(['low', 'medium', 'high', 'critical'])],
@@ -115,8 +118,9 @@ class TaskController extends Controller
     {
         abort_unless($task->isVisibleTo($request->user()), 403);
 
-        $task->load(['notes.user', 'notes.auditHistories.user', 'reporter', 'assignee', 'project', 'auditHistories.user']);
+        $task->load(['notes.user', 'notes.auditHistories.user', 'reporter', 'assignee', 'project', 'category', 'auditHistories.user']);
         $projects = $this->projectsForUser($request, $task);
+        $categories = $this->categoriesForTask($task);
         $users = User::orderBy('name')->get();
         $taskNotes = $task->status !== 'open'
             ? $this->taskNoteController->prepareRepeaterNotes($request, $task)
@@ -126,7 +130,7 @@ class TaskController extends Controller
             fn ($note) => [$note->id => $note->auditHistories]
         );
 
-        return view('tasks.form-tasks', compact('task', 'projects', 'users', 'taskNotes', 'histories', 'noteHistories'));
+        return view('tasks.form-tasks', compact('task', 'projects', 'categories', 'users', 'taskNotes', 'histories', 'noteHistories'));
     }
 
     //Atualiza uma tarefa existente
@@ -180,6 +184,7 @@ class TaskController extends Controller
 
         $validated = $request->validate([
             'project_id' => ['required', 'exists:projects,id', Rule::in($this->userProjectIds($request, $task))],
+            'category_id' => ['required', 'integer', Rule::in($this->categoryIdsForTask($task))],
             'title' => ['required', 'string', 'max:255'],
             'description' => ['required', 'string'],
             'severity' => ['required', Rule::in(['low', 'medium', 'high', 'critical'])],
@@ -196,6 +201,7 @@ class TaskController extends Controller
 
         $task->update([
             'project_id' => $validated['project_id'],
+            'category_id' => $validated['category_id'],
             'title' => $validated['title'],
             'description' => $validated['description'],
             'severity' => $validated['severity'],
@@ -259,6 +265,29 @@ class TaskController extends Controller
         }
 
         return $projects;
+    }
+
+    private function categoriesForTask(?Task $task = null): Collection
+    {
+        $categories = Category::query()
+            ->where('is_active', true)
+            ->orderBy('name')
+            ->get();
+
+        if ($task?->category_id && ! $categories->contains('id', $task->category_id)) {
+            $task->loadMissing('category');
+
+            if ($task->category) {
+                $categories = $categories->prepend($task->category)->sortBy('name')->values();
+            }
+        }
+
+        return $categories;
+    }
+
+    private function categoryIdsForTask(?Task $task = null): array
+    {
+        return $this->categoriesForTask($task)->pluck('id')->all();
     }
 
     private function userProjectIds(Request $request, ?Task $task = null): array

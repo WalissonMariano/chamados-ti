@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\Category;
 use App\Models\History;
 use App\Models\Project;
 use App\Models\Task;
@@ -42,6 +43,7 @@ class HistoryController extends Controller
             $type = match ($request->string('type')->toString()) {
                 'user' => User::class,
                 'project' => Project::class,
+                'category' => Category::class,
                 'task' => Task::class,
                 'task_note' => TaskNote::class,
                 default => null,

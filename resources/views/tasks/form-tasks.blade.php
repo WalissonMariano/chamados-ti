@@ -43,6 +43,7 @@
     $severityDisplay = $severityLabels[$isEdit ? ($task->severity ?? 'medium') : 'medium'] ?? 'Média';
     $visibilityDisplay = $visibilityLabels[$isEdit ? ($task->visibility ?? 'public') : 'public'] ?? 'Pública';
     $projectName = $isEdit ? ($task->project?->name ?? '—') : null;
+    $categoryName = $isEdit ? ($task->category?->name ?? '—') : null;
 
     $showNotes = $isEdit && ($task->status ?? 'open') !== 'open';
     $notesLocked = $isEdit && ($task->status ?? '') === 'closed';
@@ -160,6 +161,7 @@
 
                 @if ($isTaskLocked)
                     <input type="hidden" name="project_id" value="{{ $task->project_id }}">
+                    <input type="hidden" name="category_id" value="{{ $task->category_id }}">
                     <input type="hidden" name="severity" value="{{ $task->severity }}">
                     <input type="hidden" name="visibility" value="{{ $task->visibility }}">
                     <input type="hidden" name="title" value="{{ $task->title }}">
@@ -199,6 +201,33 @@
                                     @endforeach
                                 </select>
                                 @error('project_id')
+                                    <span class="form-page-error">{{ $message }}</span>
+                                @enderror
+                            @endif
+                        </div>
+
+                        <div class="form-page-field">
+                            <label for="category_id">Categoria</label>
+                            @if ($isTaskLocked)
+                                <p class="form-page-value">{{ $categoryName }}</p>
+                            @else
+                                <select
+                                    id="category_id"
+                                    name="category_id"
+                                    class="@error('category_id') is-invalid @enderror"
+                                    required
+                                >
+                                    <option value="">Selecione uma categoria</option>
+                                    @foreach ($categories as $category)
+                                        <option
+                                            value="{{ $category->id }}"
+                                            @selected(old('category_id', $task->category_id ?? '') == $category->id)
+                                        >
+                                            {{ $category->name }}
+                                        </option>
+                                    @endforeach
+                                </select>
+                                @error('category_id')
                                     <span class="form-page-error">{{ $message }}</span>
                                 @enderror
                             @endif

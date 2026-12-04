@@ -48,6 +48,7 @@ Route::middleware('auth')->group(function () {
         require __DIR__.'/web/groups.php';
         require __DIR__.'/web/users.php';
         require __DIR__.'/web/projects.php';
+        require __DIR__.'/web/categories.php';
         require __DIR__.'/web/histories.php';
     });
 });

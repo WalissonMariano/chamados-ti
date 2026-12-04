@@ -74,7 +74,7 @@
                             <a href="{{ route('register.projects.index') }}" class="app-nav-sublink" data-frame-link target="content-frame">
                                 Projetos
                             </a>
-                            <a href="#" class="app-nav-sublink" id="categories-nav-link">
+                            <a href="{{ route('register.categories.index') }}" class="app-nav-sublink" data-frame-link target="content-frame">
                                 Categorias
                             </a>
                             <a href="{{ route('register.histories.index') }}" class="app-nav-sublink" data-frame-link target="content-frame">
@@ -151,13 +151,11 @@
         const registerToggle = document.getElementById('register-toggle');
         const registerSubmenu = document.getElementById('register-submenu');
         const reportLink = document.getElementById('report-nav-link');
-        const categoriesLink = document.getElementById('categories-nav-link');
 
         function clearNavActive() {
             navLinks.forEach(l => l.classList.remove('is-active'));
             subLinks.forEach(l => l.classList.remove('is-active'));
             reportLink?.classList.remove('is-active');
-            categoriesLink?.classList.remove('is-active');
             registerNavGroup?.classList.remove('is-active');
         }
 
@@ -212,15 +210,6 @@
             clearNavActive();
             reportLink.classList.add('is-active');
             closeRegisterSubmenu();
-            closeSidebar();
-        });
-
-        categoriesLink?.addEventListener('click', (event) => {
-            event.preventDefault();
-            clearNavActive();
-            categoriesLink.classList.add('is-active');
-            registerNavGroup?.classList.add('is-active');
-            openRegisterSubmenu();
             closeSidebar();
         });
 

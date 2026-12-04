@@ -60,6 +60,7 @@ class History extends Model
             return match ($type) {
                 'User' => 'Usuário',
                 'Project' => 'Projeto',
+                'Category' => 'Categoria',
                 'Task' => 'Tarefa',
                 'TaskNote' => 'Anotação',
                 default => $type,
@@ -69,6 +70,7 @@ class History extends Model
         return match ($type) {
             'User' => 'Usuário: ' . $this->auditable->name,
             'Project' => 'Projeto: ' . $this->auditable->name,
+            'Category' => 'Categoria: ' . $this->auditable->name,
             'Task' => 'Tarefa #' . $this->auditable->code . ' — ' . $this->auditable->title,
             'TaskNote' => 'Anotação da tarefa #' . ($this->auditable->task?->code ?? $this->auditable->task_id),
             default => $type . ' #' . $this->auditable_id,

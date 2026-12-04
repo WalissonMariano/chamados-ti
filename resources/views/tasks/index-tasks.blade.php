@@ -94,6 +94,7 @@
                         <th>Código</th>
                         <th class="index-page-col--title">Título</th>
                         <th>Projeto</th>
+                        <th>Categoria</th>
                         <th>Solicitante</th>
                         <th>Responsável</th>
                         <th>Gravidade</th>
@@ -118,6 +119,7 @@
                                 <span class="index-page-title">{{ $task->title }}</span>
                             </td>
                             <td>{{ $task->project?->name ?? '—' }}</td>
+                            <td>{{ $task->category?->name ?? '—' }}</td>
                             <td>{{ $task->reporter?->name ?? '—' }}</td>
                             <td>
                                 @if ($task->assignee)

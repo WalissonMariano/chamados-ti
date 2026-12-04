@@ -9,6 +9,7 @@ Schema PostgreSQL do **Chamados.TI** (Laravel 10). Fonte de verdade: migrations 
 | `groups` | Perfis de acesso (`ADMIN`, `SUPORTE`, `USUARIOS`) |
 | `users` | Usuários do sistema |
 | `projects` | Projetos / áreas de atendimento |
+| `categories` | Categorias de chamado |
 | `project_user` | Vínculo N:N usuário ↔ projeto |
 | `tasks` | Chamados / solicitações |
 | `task_notes` | Anotações e anexos das tarefas |
@@ -23,6 +24,7 @@ erDiagram
   users ||--o{ project_user : "user_id"
   projects ||--o{ project_user : "project_id"
   projects ||--o{ tasks : "project_id"
+  categories ||--o{ tasks : "category_id"
   users ||--o{ tasks : "reporter_id"
   users ||--o{ tasks : "assignee_id"
   tasks ||--o{ task_notes : "task_id"
@@ -56,6 +58,13 @@ erDiagram
     timestamps timestamps
   }
 
+  categories {
+    bigint id PK
+    string name UK
+    boolean is_active
+    timestamps timestamps
+  }
+
   project_user {
     bigint id PK
     bigint user_id FK
@@ -66,6 +75,7 @@ erDiagram
   tasks {
     bigint id PK
     bigint project_id FK
+    bigint category_id FK
     string code
     timestamp requested_at
     timestamp resolved_at
@@ -146,6 +156,15 @@ Admin padrão (`admin@admin.com`) criado na migration `2026_07_07_000003_seed_ad
 | `is_active` | boolean | default `true` | |
 | `created_at` / `updated_at` | timestamps | | |
 
+### `categories`
+
+| Coluna | Tipo | Restrições | Descrição |
+|--------|------|------------|-----------|
+| `id` | bigint | PK | Identificador |
+| `name` | string | unique | Nome da categoria |
+| `is_active` | boolean | default `true` | |
+| `created_at` / `updated_at` | timestamps | | |
+
 ### `project_user`
 
 Pivot N:N entre usuários e projetos.
@@ -165,6 +184,7 @@ Unique composto: `(user_id, project_id)`.
 |--------|------|------------|-----------|
 | `id` | bigint | PK | Identificador |
 | `project_id` | bigint | FK → `projects.id`, `cascadeOnDelete` | Projeto |
+| `category_id` | bigint | FK → `categories.id`, nullable, `restrictOnDelete` | Categoria. Obrigatória ao cadastrar ou editar um chamado aberto |
 | `code` | string | unique com `project_id` | Código do chamado |
 | `requested_at` | timestamp | | Data da solicitação |
 | `resolved_at` | timestamp | nullable | Preenchido ao resolver |
@@ -206,7 +226,7 @@ Log de auditoria polimórfico (sem `updated_at`).
 | `action` | string | | `created`, `updated`, `deleted`, `assigned`, `resolved`, `closed` |
 | `created_at` | timestamp | | Momento da ação |
 
-Entidades auditadas na aplicação: usuários, projetos, tarefas e anotações.
+Entidades auditadas na aplicação: usuários, projetos, categorias, tarefas e anotações.
 
 ### `sessions`
 
@@ -227,6 +247,7 @@ Armazena sessões do Laravel quando `SESSION_DRIVER=database`.
 groups 1 ── * users
 users * ── * projects          (via project_user)
 projects 1 ── * tasks
+categories 1 ── * tasks
 users 1 ── * tasks             (reporter / assignee)
 tasks 1 ── * task_notes
 users 1 ── * task_notes        (autor)
