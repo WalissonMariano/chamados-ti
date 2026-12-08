@@ -24,6 +24,10 @@ Route::put('/tasks/{task}',
     [TaskController::class, 'update']
 )->name('tasks.update');
 
+Route::put('/tasks/{task}/status',
+    [TaskController::class, 'updateStatus']
+)->name('tasks.status');
+
 Route::delete('/tasks/{task}',
     [TaskController::class, 'destroy']
 )->name('tasks.destroy');

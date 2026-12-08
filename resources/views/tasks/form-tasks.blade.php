@@ -24,9 +24,11 @@
         ? ($task->reporter?->name ?? '—')
         : auth()->user()->name;
 
+    $fromBoard = ! $isEdit && ($fromBoard ?? false);
+
     $assigneeName = $isEdit
         ? ($task->assignee?->name ?? 'Não atribuído')
-        : 'Não atribuído';
+        : ($fromBoard ? auth()->user()->name : 'Não atribuído');
 
     $requestedAtDisplay = $isEdit
         ? ($task->requested_at?->format('d/m/Y H:i') ?? '—')
@@ -50,7 +52,7 @@
 
     $isAssignedToMe = $isEdit && (int) ($task->assignee_id ?? 0) === (int) auth()->id();
 
-    $showAssignToMe = $canAssignTasks && (
+    $showAssignToMe = $canAssignTasks && ! $fromBoard && (
         $isEdit
             ? ($task->status ?? 'open') === 'open' && ! $isAssignedToMe
             : true
@@ -75,7 +77,7 @@
     @include('layouts.partials.page-header', ['title' => $isEdit ? 'Editar tarefa' : 'Nova tarefa'])
     <div class="form-page-container">
         <div class="form-page-actions form-page-actions--top">
-            <a href="{{ route('tasks.index') }}" class="form-page-btn form-page-btn--secondary">Voltar</a>
+            <a href="{{ $fromBoard ? route('board') : route('tasks.index') }}" class="form-page-btn form-page-btn--secondary">Voltar</a>
 
             <div class="form-page-actions-group">
                 @if ($showDelete)
@@ -157,6 +159,10 @@
                 @csrf
                 @if ($isEdit)
                     @method('PUT')
+                @endif
+
+                @if ($fromBoard)
+                    <input type="hidden" name="from_board" value="1">
                 @endif
 
                 @if ($isTaskLocked)

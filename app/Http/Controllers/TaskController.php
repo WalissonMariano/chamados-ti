@@ -7,6 +7,7 @@ use App\Models\History;
 use App\Models\Task;
 use App\Models\User;
 use App\Services\HistoryService;
+use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Http\UploadedFile;
@@ -62,8 +63,9 @@ class TaskController extends Controller
         $categories = $this->categoriesForTask();
         $users = User::orderBy('name')->get();
         $nextCode = $this->peekNextCode();
+        $fromBoard = $request->boolean('from_board') && $request->user()->loadMissing('group')->canAssignTasks();
 
-        return view('tasks.form-tasks', compact('projects', 'categories', 'users', 'nextCode'));
+        return view('tasks.form-tasks', compact('projects', 'categories', 'users', 'nextCode', 'fromBoard'));
     }
 
     //Cria uma nova tarefa
@@ -77,20 +79,24 @@ class TaskController extends Controller
             'severity' => ['required', Rule::in(['low', 'medium', 'high', 'critical'])],
             'visibility' => ['required', Rule::in(['public', 'private'])],
             'attachment' => ['nullable', 'file', 'max:10240', 'mimes:pdf,jpg,jpeg,png,gif,webp,doc,docx,xls,xlsx,zip'],
+            'from_board' => ['nullable', 'boolean'],
         ]);
 
         $attachmentPath = $request->hasFile('attachment')
             ? $this->storeTaskAttachment($request->file('attachment'))
             : null;
 
-        $assignToMe = $request->has('assign_to_me') && $request->user()->canAssignTasks();
+        $fromBoard = $request->boolean('from_board') && $request->user()->canAssignTasks();
+        $assignToMe = ! $fromBoard && $request->has('assign_to_me') && $request->user()->canAssignTasks();
 
-        $task = DB::transaction(function () use ($request, $validated, $attachmentPath, $assignToMe) {
+        $task = DB::transaction(function () use ($request, $validated, $attachmentPath, $assignToMe, $fromBoard) {
+            unset($validated['from_board']);
+
             $task = Task::create([
                 ...$validated,
                 'code' => $this->generateNextCode(),
                 'reporter_id' => $request->user()->id,
-                'assignee_id' => $assignToMe ? $request->user()->id : null,
+                'assignee_id' => ($fromBoard || $assignToMe) ? $request->user()->id : null,
                 'requested_at' => now(),
                 'resolved_at' => null,
                 'status' => $assignToMe ? 'in_progress' : 'open',
@@ -99,12 +105,18 @@ class TaskController extends Controller
 
             $this->historyService->recordCreated($task);
 
-            if ($assignToMe) {
+            if ($fromBoard || $assignToMe) {
                 $this->historyService->record($task, History::ACTION_ASSIGNED);
             }
 
             return $task;
         });
+
+        if ($fromBoard) {
+            return redirect()
+                ->route('board')
+                ->with('success', 'Tarefa cadastrada e atribuída a você.');
+        }
 
         return redirect()
             ->route('tasks.index')
@@ -226,6 +238,58 @@ class TaskController extends Controller
         return redirect()
             ->route('tasks.index')
             ->with('success', $successMessage);
+    }
+
+    //Atualiza apenas o status da tarefa no quadro
+    public function updateStatus(Request $request, Task $task): JsonResponse
+    {
+        $user = $request->user()->loadMissing('group');
+
+        abort_unless($user->canAssignTasks(), 403);
+        abort_unless((int) $task->assignee_id === (int) $user->id, 403);
+
+        $validated = $request->validate([
+            'status' => ['required', Rule::in(['open', 'in_progress', 'resolved', 'closed'])],
+        ]);
+
+        $previousStatus = $task->status;
+        $nextStatus = $validated['status'];
+
+        if ($previousStatus === $nextStatus) {
+            return response()->json([
+                'status' => $task->status,
+                'resolved_at' => $task->resolved_at?->toIso8601String(),
+            ]);
+        }
+
+        $resolvedAt = $task->resolved_at;
+
+        if (in_array($nextStatus, ['resolved', 'closed'], true)) {
+            $resolvedAt = $resolvedAt ?? now();
+        }
+
+        if (in_array($nextStatus, ['open', 'in_progress'], true)) {
+            $resolvedAt = null;
+        }
+
+        $task->update([
+            'status' => $nextStatus,
+            'resolved_at' => $resolvedAt,
+        ]);
+
+        $historyAction = match (true) {
+            $nextStatus === 'resolved' => History::ACTION_RESOLVED,
+            $nextStatus === 'closed' => History::ACTION_CLOSED,
+            $previousStatus === 'open' && $nextStatus === 'in_progress' => History::ACTION_ASSIGNED,
+            default => History::ACTION_UPDATED,
+        };
+
+        $this->historyService->record($task, $historyAction);
+
+        return response()->json([
+            'status' => $task->status,
+            'resolved_at' => $task->resolved_at?->toIso8601String(),
+        ]);
     }
 
     //Deleta uma tarefa

@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\Auth\LoginController;
+use App\Http\Controllers\BoardController;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\HomeController;
 use Illuminate\Support\Facades\Route;
@@ -38,7 +39,7 @@ Route::middleware('auth')->group(function () {
     )->name('dashboard');
 
     Route::get('/board',
-        fn () => view('board.kanban')
+        [BoardController::class, 'index']
     )->name('board');
 
     require __DIR__.'/web/tasks.php';
