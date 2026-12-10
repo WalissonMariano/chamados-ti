@@ -25,11 +25,15 @@ Sistema de gerenciamento de chamados desenvolvido em Laravel. Permite controlar 
 
 ![Formulário de tarefa](docs/screenshots/tasks-form.png) 
 
+### Kanban
+
+![Kanban](docs/screenshots/kanban.png) 
+
 ### Cadastros
 
 ![Cadastro de usuários](docs/screenshots/register-users.png) 
 
-![Cadastro de projetos](docs/screenshots/register-projects.png) 
+![Formulário cadastro de usuário](docs/screenshots/register-user-form.png) 
 
 ### Histórico
 
