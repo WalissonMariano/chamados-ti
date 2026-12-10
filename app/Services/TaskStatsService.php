@@ -158,4 +158,104 @@ class TaskStatsService
 
         return number_format($days, 1, ',', '.') . 'd';
     }
+
+    public function monthlyVolume(User $user, int $months = 6): array
+    {
+        $start = now()->startOfMonth()->subMonths($months - 1);
+        $end = now()->endOfMonth();
+
+        $monthLabels = [
+            1 => 'Jan', 2 => 'Fev', 3 => 'Mar', 4 => 'Abr',
+            5 => 'Mai', 6 => 'Jun', 7 => 'Jul', 8 => 'Ago',
+            9 => 'Set', 10 => 'Out', 11 => 'Nov', 12 => 'Dez',
+        ];
+
+        $opened = $this->tasksForUser($user)
+            ->whereBetween('requested_at', [$start, $end])
+            ->get(['requested_at'])
+            ->groupBy(fn (Task $task) => $task->requested_at->format('Y-m'))
+            ->map(fn (Collection $tasks) => $tasks->count());
+
+        $resolved = $this->tasksForUser($user)
+            ->whereNotNull('resolved_at')
+            ->whereBetween('resolved_at', [$start, $end])
+            ->get(['resolved_at'])
+            ->groupBy(fn (Task $task) => $task->resolved_at->format('Y-m'))
+            ->map(fn (Collection $tasks) => $tasks->count());
+
+        $points = [];
+
+        for ($i = 0; $i < $months; $i++) {
+            $month = $start->copy()->addMonths($i);
+            $key = $month->format('Y-m');
+
+            $points[] = [
+                'label' => $monthLabels[(int) $month->format('n')],
+                'abertas' => (int) ($opened->get($key) ?? 0),
+                'resolvidas' => (int) ($resolved->get($key) ?? 0),
+            ];
+        }
+
+        return $points;
+    }
+
+    public function countByCategory(User $user): array
+    {
+        $rows = $this->tasksForUser($user)
+            ->leftJoin('categories', 'tasks.category_id', '=', 'categories.id')
+            ->selectRaw('tasks.category_id, categories.name as category_name, count(*) as total')
+            ->groupBy('tasks.category_id', 'categories.name')
+            ->orderByDesc('total')
+            ->get();
+
+        $tones = ['open', 'progress', 'resolved', 'high', 'closed'];
+        $maior = (int) ($rows->max('total') ?: 1);
+
+        return $rows->values()->map(function ($row, int $index) use ($tones, $maior) {
+            $count = (int) $row->total;
+
+            return [
+                'label' => $row->category_name ?: 'Sem categoria',
+                'count' => $count,
+                'tone' => $tones[$index % count($tones)],
+                'width' => (int) round(($count / $maior) * 100),
+            ];
+        })->all();
+    }
+
+    public function assigneeWorkload(User $user): array
+    {
+        $tasks = $this->tasksForUser($user)
+            ->whereNotNull('assignee_id')
+            ->with('assignee')
+            ->get(['assignee_id', 'status', 'requested_at', 'resolved_at']);
+
+        return $tasks
+            ->groupBy('assignee_id')
+            ->map(function (Collection $assigneeTasks) {
+                $assignee = $assigneeTasks->first()->assignee;
+                $resolvedTasks = $assigneeTasks
+                    ->whereIn('status', ['resolved', 'closed'])
+                    ->filter(fn (Task $task) => $task->resolved_at && $task->requested_at);
+
+                $averageDays = null;
+
+                if ($resolvedTasks->isNotEmpty()) {
+                    $totalDays = $resolvedTasks->sum(
+                        fn (Task $task) => $task->requested_at->diffInMinutes($task->resolved_at) / 1440
+                    );
+                    $averageDays = round($totalDays / $resolvedTasks->count(), 1);
+                }
+
+                return [
+                    'nome' => $assignee?->name ?? '—',
+                    'abertas' => $assigneeTasks->where('status', 'open')->count(),
+                    'em_andamento' => $assigneeTasks->where('status', 'in_progress')->count(),
+                    'tempo_medio' => $this->formatAverageResolutionDays($averageDays),
+                ];
+            })
+            ->sortBy('nome')
+            ->values()
+            ->all();
+    }
 }

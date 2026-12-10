@@ -101,84 +101,93 @@
             <div class="dashboard-card">
                 <div class="dashboard-card-header">
                     <h2>Volume dos últimos 6 meses</h2>
-                    <span class="dashboard-exemplo">Exemplo</span>
                 </div>
-                <svg
-                    class="dashboard-area"
-                    viewBox="0 0 {{ $exemplo['volume']['width'] }} {{ $exemplo['volume']['height'] }}"
-                    role="img"
-                    aria-label="Volume de exemplo dos últimos 6 meses"
-                >
-                    <polygon class="dashboard-area-fill dashboard-area-fill--open" points="{{ $exemplo['volume']['abertas_area'] }}"></polygon>
-                    <polyline class="dashboard-area-line dashboard-area-line--open" points="{{ $exemplo['volume']['abertas'] }}"></polyline>
-                    <polygon class="dashboard-area-fill dashboard-area-fill--resolved" points="{{ $exemplo['volume']['resolvidas_area'] }}"></polygon>
-                    <polyline class="dashboard-area-line dashboard-area-line--resolved" points="{{ $exemplo['volume']['resolvidas'] }}"></polyline>
-                </svg>
-                <div class="dashboard-area-labels">
-                    @foreach ($exemplo['volume']['labels'] as $label)
-                        <span>{{ $label }}</span>
-                    @endforeach
-                </div>
-                <ul class="dashboard-legend dashboard-legend--inline">
-                    <li>
-                        <span class="dashboard-legend-swatch dashboard-slice--open"></span>
-                        <span>Abertas</span>
-                    </li>
-                    <li>
-                        <span class="dashboard-legend-swatch dashboard-slice--progress"></span>
-                        <span>Resolvidas</span>
-                    </li>
-                </ul>
+                @if ($charts['volume']['has_data'])
+                    <svg
+                        class="dashboard-area"
+                        viewBox="0 0 {{ $charts['volume']['width'] }} {{ $charts['volume']['height'] }}"
+                        role="img"
+                        aria-label="Volume dos últimos 6 meses"
+                    >
+                        <polygon class="dashboard-area-fill dashboard-area-fill--open" points="{{ $charts['volume']['abertas_area'] }}"></polygon>
+                        <polyline class="dashboard-area-line dashboard-area-line--open" points="{{ $charts['volume']['abertas'] }}"></polyline>
+                        <polygon class="dashboard-area-fill dashboard-area-fill--resolved" points="{{ $charts['volume']['resolvidas_area'] }}"></polygon>
+                        <polyline class="dashboard-area-line dashboard-area-line--resolved" points="{{ $charts['volume']['resolvidas'] }}"></polyline>
+                    </svg>
+                    <div class="dashboard-area-labels">
+                        @foreach ($charts['volume']['labels'] as $label)
+                            <span>{{ $label }}</span>
+                        @endforeach
+                    </div>
+                    <ul class="dashboard-legend dashboard-legend--inline">
+                        <li>
+                            <span class="dashboard-legend-swatch dashboard-slice--open"></span>
+                            <span>Abertas</span>
+                        </li>
+                        <li>
+                            <span class="dashboard-legend-swatch dashboard-slice--progress"></span>
+                            <span>Resolvidas</span>
+                        </li>
+                    </ul>
+                @else
+                    <p class="dashboard-empty">Nenhum chamado nos últimos 6 meses.</p>
+                @endif
             </div>
 
             <div class="dashboard-card dashboard-card--wide">
                 <div class="dashboard-card-header">
                     <h2>Chamados por categoria</h2>
-                    <span class="dashboard-exemplo">Exemplo</span>
                 </div>
-                <div class="dashboard-bars">
-                    @foreach ($exemplo['categorias'] as $categoria)
-                        <div class="dashboard-bar-item">
-                            <span class="dashboard-bar-label">{{ $categoria['label'] }}</span>
-                            <div class="dashboard-bar-track">
-                                <div
-                                    class="dashboard-bar-fill dashboard-bar-fill--{{ $categoria['tone'] }}"
-                                    style="width: {{ $categoria['width'] }}%"
-                                ></div>
+                @if (count($charts['categorias']) > 0)
+                    <div class="dashboard-bars">
+                        @foreach ($charts['categorias'] as $categoria)
+                            <div class="dashboard-bar-item">
+                                <span class="dashboard-bar-label">{{ $categoria['label'] }}</span>
+                                <div class="dashboard-bar-track">
+                                    <div
+                                        class="dashboard-bar-fill dashboard-bar-fill--{{ $categoria['tone'] }}"
+                                        style="width: {{ $categoria['width'] }}%"
+                                    ></div>
+                                </div>
+                                <span class="dashboard-bar-value">{{ $categoria['count'] }}</span>
                             </div>
-                            <span class="dashboard-bar-value">{{ $categoria['count'] }}</span>
-                        </div>
-                    @endforeach
-                </div>
+                        @endforeach
+                    </div>
+                @else
+                    <p class="dashboard-empty">Nenhuma categoria com chamados.</p>
+                @endif
             </div>
 
             <div class="dashboard-card dashboard-card--wide">
                 <div class="dashboard-card-header">
                     <h2>Carga por responsável</h2>
-                    <span class="dashboard-exemplo">Exemplo</span>
                 </div>
-                <div class="dashboard-table-wrap">
-                    <table class="dashboard-table">
-                        <thead>
-                            <tr>
-                                <th>Responsável</th>
-                                <th>Abertas</th>
-                                <th>Em andamento</th>
-                                <th>Tempo médio</th>
-                            </tr>
-                        </thead>
-                        <tbody>
-                            @foreach ($exemplo['responsaveis'] as $responsavel)
+                @if (count($charts['responsaveis']) > 0)
+                    <div class="dashboard-table-wrap">
+                        <table class="dashboard-table">
+                            <thead>
                                 <tr>
-                                    <td>{{ $responsavel['nome'] }}</td>
-                                    <td>{{ $responsavel['abertas'] }}</td>
-                                    <td>{{ $responsavel['em_andamento'] }}</td>
-                                    <td>{{ $responsavel['tempo_medio'] }}</td>
+                                    <th>Responsável</th>
+                                    <th>Abertas</th>
+                                    <th>Em andamento</th>
+                                    <th>Tempo médio</th>
                                 </tr>
-                            @endforeach
-                        </tbody>
-                    </table>
-                </div>
+                            </thead>
+                            <tbody>
+                                @foreach ($charts['responsaveis'] as $responsavel)
+                                    <tr>
+                                        <td>{{ $responsavel['nome'] }}</td>
+                                        <td>{{ $responsavel['abertas'] }}</td>
+                                        <td>{{ $responsavel['em_andamento'] }}</td>
+                                        <td>{{ $responsavel['tempo_medio'] }}</td>
+                                    </tr>
+                                @endforeach
+                            </tbody>
+                        </table>
+                    </div>
+                @else
+                    <p class="dashboard-empty">Nenhum responsável atribuído.</p>
+                @endif
             </div>
         </section>
     </div>

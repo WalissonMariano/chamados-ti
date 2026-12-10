@@ -143,18 +143,10 @@ body.dashboard-page {
     margin-bottom: 0.85rem;
 }
 
-.dashboard-exemplo {
-    display: inline-flex;
-    align-items: center;
-    padding: 0.1rem 0.4rem;
-    border-radius: 4px;
-    border: 1px dashed var(--border-strong);
-    background: var(--muted);
+.dashboard-empty {
+    margin-top: 0.5rem;
+    font-size: 0.8rem;
     color: var(--muted-foreground);
-    font-size: 0.7rem;
-    font-weight: 600;
-    letter-spacing: 0.02em;
-    flex-shrink: 0;
 }
 
 .dashboard-donut-layout {

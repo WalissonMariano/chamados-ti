@@ -2,6 +2,7 @@
 
 namespace Database\Seeders;
 
+use App\Models\Category;
 use App\Models\History;
 use App\Models\Project;
 use App\Models\Task;
@@ -27,6 +28,14 @@ class DemoSeeder extends Seeder
         'Suporte Field Service',
     ];
 
+    private const DEMO_CATEGORIES = [
+        'Infraestrutura',
+        'Sistemas',
+        'Acesso',
+        'Rede',
+        'Hardware',
+    ];
+
     public function run(): void
     {
         DB::transaction(function () {
@@ -45,6 +54,10 @@ class DemoSeeder extends Seeder
             ->whereIn('name', self::DEMO_PROJECTS)
             ->pluck('id');
 
+        $categoryIds = DB::table('categories')
+            ->whereIn('name', self::DEMO_CATEGORIES)
+            ->pluck('id');
+
         $taskIds = $projectIds->isEmpty()
             ? collect()
             : DB::table('tasks')->whereIn('project_id', $projectIds)->pluck('id');
@@ -54,7 +67,7 @@ class DemoSeeder extends Seeder
             : DB::table('task_notes')->whereIn('task_id', $taskIds)->pluck('id');
 
         DB::table('histories')
-            ->where(function ($query) use ($taskIds, $noteIds, $projectIds, $demoUserIds) {
+            ->where(function ($query) use ($taskIds, $noteIds, $projectIds, $categoryIds, $demoUserIds) {
                 if ($taskIds->isNotEmpty()) {
                     $query->orWhere(function ($q) use ($taskIds) {
                         $q->where('auditable_type', Task::class)
@@ -76,6 +89,13 @@ class DemoSeeder extends Seeder
                     });
                 }
 
+                if ($categoryIds->isNotEmpty()) {
+                    $query->orWhere(function ($q) use ($categoryIds) {
+                        $q->where('auditable_type', Category::class)
+                            ->whereIn('auditable_id', $categoryIds);
+                    });
+                }
+
                 if ($demoUserIds->isNotEmpty()) {
                     $query->orWhere(function ($q) use ($demoUserIds) {
                         $q->where('auditable_type', User::class)
@@ -88,6 +108,11 @@ class DemoSeeder extends Seeder
         if ($taskIds->isNotEmpty()) {
             DB::table('task_notes')->whereIn('task_id', $taskIds)->delete();
             DB::table('tasks')->whereIn('id', $taskIds)->delete();
+        }
+
+        if ($categoryIds->isNotEmpty()) {
+            DB::table('tasks')->whereIn('category_id', $categoryIds)->update(['category_id' => null]);
+            DB::table('categories')->whereIn('id', $categoryIds)->delete();
         }
 
         if ($projectIds->isNotEmpty()) {
@@ -174,6 +199,26 @@ class DemoSeeder extends Seeder
             $this->recordHistory($admin->id, Project::class, $projectId, History::ACTION_CREATED, $now->copy()->subDays(15));
         }
 
+        $categoryIds = [];
+
+        foreach (self::DEMO_CATEGORIES as $index => $categoryName) {
+            $categoryId = DB::table('categories')->insertGetId([
+                'name' => $categoryName,
+                'is_active' => true,
+                'created_at' => $now->copy()->subDays(15)->addMinutes($index),
+                'updated_at' => $now->copy()->subDays(15)->addMinutes($index),
+            ]);
+
+            $categoryIds[$categoryName] = $categoryId;
+            $this->recordHistory(
+                $admin->id,
+                Category::class,
+                $categoryId,
+                History::ACTION_CREATED,
+                $now->copy()->subDays(15)->addMinutes($index)
+            );
+        }
+
         $allUserIds = [$admin->id, $suporteId, $anaId, $carlosId];
         $allProjectIds = [$redeId, $erpId, $fieldId];
 
@@ -191,6 +236,7 @@ class DemoSeeder extends Seeder
         $tasks = [
             [
                 'project_id' => $redeId,
+                'category' => 'Rede',
                 'code' => '1',
                 'title' => 'VPN corporativa não conecta após atualização do Windows',
                 'description' => 'Usuário do setor Comercial relata que, após a atualização do Windows 11, o cliente VPN deixou de conectar na rede interna. A mensagem exibida é "Falha na autenticação do túnel".',
@@ -214,6 +260,7 @@ class DemoSeeder extends Seeder
             ],
             [
                 'project_id' => $erpId,
+                'category' => 'Sistemas',
                 'code' => '2',
                 'title' => 'Erro ao gerar relatório de contas a pagar no módulo financeiro',
                 'description' => 'Ao tentar exportar o relatório de contas a pagar do período mensal, o sistema retorna "Erro interno ao processar consulta" quando o filtro por centro de custo é aplicado.',
@@ -231,6 +278,7 @@ class DemoSeeder extends Seeder
             ],
             [
                 'project_id' => $fieldId,
+                'category' => 'Infraestrutura',
                 'code' => '3',
                 'title' => 'Aplicativo mobile não sincroniza ordens de serviço em campo',
                 'description' => 'Técnico de campo informa que o aplicativo de ordens de serviço não está sincronizando as OS concluídas. As atividades aparecem como "pendente de envio" mesmo com conexão 4G estável.',
@@ -255,6 +303,7 @@ class DemoSeeder extends Seeder
             ],
             [
                 'project_id' => $redeId,
+                'category' => 'Rede',
                 'code' => '4',
                 'title' => 'Solicitar liberação de porta no firewall para integração parceira',
                 'description' => 'Necessário liberar a porta 8443 de saída para o endpoint do parceiro logístico. Sem a liberação, a integração de rastreio permanece interrompida.',
@@ -280,6 +329,7 @@ class DemoSeeder extends Seeder
             ],
             [
                 'project_id' => $erpId,
+                'category' => 'Acesso',
                 'code' => '5',
                 'title' => 'Usuário sem permissão para aprovar lançamentos contábeis',
                 'description' => 'Após troca de perfil no AD, o usuário financeiro perdeu a permissão de aprovação no módulo contábil. Solicita restauração do acesso com urgência para o fechamento.',
@@ -303,6 +353,7 @@ class DemoSeeder extends Seeder
             ],
             [
                 'project_id' => $fieldId,
+                'category' => 'Hardware',
                 'code' => '6',
                 'title' => 'Impressora de etiquetas offline na base regional',
                 'description' => 'A impressora Zebra da base regional está offline no spooler. Técnicos não conseguem imprimir etiquetas de OS antes das visitas.',
@@ -319,6 +370,7 @@ class DemoSeeder extends Seeder
             ],
             [
                 'project_id' => $redeId,
+                'category' => 'Rede',
                 'code' => '7',
                 'title' => 'Renovação de certificado SSL do portal interno',
                 'description' => 'O certificado do portal interno vence em 10 dias. Solicitar renovação e atualização nos balanceadores para evitar alerta de segurança nos navegadores.',
@@ -338,6 +390,7 @@ class DemoSeeder extends Seeder
             ],
             [
                 'project_id' => $erpId,
+                'category' => 'Sistemas',
                 'code' => '8',
                 'title' => 'Lentidão no fechamento do período contábil',
                 'description' => 'O processo de fechamento mensal está demorando mais de 40 minutos e ocasionalmente encerra com timeout. Impacta o prazo de entrega dos demonstrativos.',
@@ -361,6 +414,7 @@ class DemoSeeder extends Seeder
             ],
             [
                 'project_id' => $fieldId,
+                'category' => 'Hardware',
                 'code' => '9',
                 'title' => 'GPS do app de campo com posição imprecisa',
                 'description' => 'Em áreas urbanas densas o app registra a localização com desvio de até 800 metros, dificultando a comprovação da visita.',
@@ -377,6 +431,7 @@ class DemoSeeder extends Seeder
             ],
             [
                 'project_id' => $redeId,
+                'category' => 'Rede',
                 'code' => '10',
                 'title' => 'Wi-Fi corporativo instável no 3º andar',
                 'description' => 'Colaboradores do 3º andar relatam quedas frequentes da rede sem fio entre 14h e 17h. Notebooks alternam entre conectado e desconectado.',
@@ -401,6 +456,7 @@ class DemoSeeder extends Seeder
             ],
             [
                 'project_id' => $erpId,
+                'category' => 'Sistemas',
                 'code' => '11',
                 'title' => 'Duplicidade de notas fiscais na importação XML',
                 'description' => 'A rotina de importação está gerando documentos duplicados quando o arquivo XML é reenviado pelo fornecedor no mesmo dia.',
@@ -424,6 +480,7 @@ class DemoSeeder extends Seeder
             ],
             [
                 'project_id' => $fieldId,
+                'category' => 'Infraestrutura',
                 'code' => '12',
                 'title' => 'Checklist de OS não salva fotos anexadas',
                 'description' => 'Ao concluir o checklist, as fotos tiradas no celular não aparecem no portal web. O técnico precisa reenviar os arquivos manualmente.',
@@ -443,6 +500,7 @@ class DemoSeeder extends Seeder
             ],
             [
                 'project_id' => $redeId,
+                'category' => 'Rede',
                 'code' => '13',
                 'title' => 'Bloqueio indevido de domínio em filtro de conteúdo',
                 'description' => 'O domínio do fornecedor de RH está sendo bloqueado pelo filtro web, impedindo acesso ao portal de folha.',
@@ -459,6 +517,7 @@ class DemoSeeder extends Seeder
             ],
             [
                 'project_id' => $erpId,
+                'category' => 'Sistemas',
                 'code' => '14',
                 'title' => 'Extrato bancário não concilia automaticamente',
                 'description' => 'A rotina de conciliação automática falhou nos últimos 3 dias para a conta principal. Itens ficam pendentes mesmo com OFX válido.',
@@ -483,6 +542,7 @@ class DemoSeeder extends Seeder
             ],
             [
                 'project_id' => $fieldId,
+                'category' => 'Infraestrutura',
                 'code' => '15',
                 'title' => 'Agenda do técnico não atualiza após remanejamento',
                 'description' => 'Quando a OS é transferida entre técnicos, a agenda antiga continua exibindo o compromisso até o app ser reinstalado.',
@@ -500,6 +560,7 @@ class DemoSeeder extends Seeder
             ],
             [
                 'project_id' => $redeId,
+                'category' => 'Acesso',
                 'code' => '16',
                 'title' => 'Criar conta de e-mail para novo colaborador',
                 'description' => 'Solicitar criação de mailbox corporativa para admissão do colaborador João Mendes, com acesso ao Outlook e lista do departamento Comercial.',
@@ -519,6 +580,7 @@ class DemoSeeder extends Seeder
             ],
             [
                 'project_id' => $erpId,
+                'category' => 'Sistemas',
                 'code' => '17',
                 'title' => 'Relatório de centros de custo exporta colunas vazias',
                 'description' => 'No Excel gerado pelo ERP, as colunas de rateio e responsável saem em branco mesmo com dados cadastrados no sistema.',
@@ -535,6 +597,7 @@ class DemoSeeder extends Seeder
             ],
             [
                 'project_id' => $fieldId,
+                'category' => 'Infraestrutura',
                 'code' => '18',
                 'title' => 'Notificação push não chega ao finalizar OS',
                 'description' => 'Supervisores não recebem alerta no celular quando o técnico finaliza uma ordem de serviço crítica.',
@@ -559,6 +622,7 @@ class DemoSeeder extends Seeder
             ],
             [
                 'project_id' => $redeId,
+                'category' => 'Rede',
                 'code' => '19',
                 'title' => 'Acesso SSH ao servidor de homologação bloqueado',
                 'description' => 'Desenvolvedores não conseguem conectar via SSH no server de homologação. A conexão encerra com "Connection timed out".',
@@ -582,6 +646,7 @@ class DemoSeeder extends Seeder
             ],
             [
                 'project_id' => $erpId,
+                'category' => 'Sistemas',
                 'code' => '20',
                 'title' => 'Parametrizar novo centro de custo para filial Sul',
                 'description' => 'Criar e liberar o centro de custo 4500-SUL no ERP, vinculando às contas contábeis padrão da filial e aos aprovadores locais.',
@@ -604,10 +669,12 @@ class DemoSeeder extends Seeder
         foreach ($tasks as $taskData) {
             $notes = $taskData['notes'];
             $history = $taskData['history'];
-            unset($taskData['notes'], $taskData['history']);
+            $categoryName = $taskData['category'];
+            unset($taskData['notes'], $taskData['history'], $taskData['category']);
 
             $taskId = DB::table('tasks')->insertGetId([
                 ...$taskData,
+                'category_id' => $categoryIds[$categoryName],
                 'attachment' => null,
                 'created_at' => $taskData['requested_at'],
                 'updated_at' => $taskData['resolved_at'] ?? $taskData['requested_at'],

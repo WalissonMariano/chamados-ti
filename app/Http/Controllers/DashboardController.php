@@ -29,32 +29,13 @@ class DashboardController extends Controller
 
         $statusDonut = $this->statusDonut($statusCounts);
 
-        // DADOS DE EXEMPLO — substituir pela consulta real
-        $exemplo = [
-            'volume' => $this->exemploArea([
-                ['label' => 'Jul', 'abertas' => 18, 'resolvidas' => 12],
-                ['label' => 'Ago', 'abertas' => 22, 'resolvidas' => 16],
-                ['label' => 'Set', 'abertas' => 19, 'resolvidas' => 21],
-                ['label' => 'Out', 'abertas' => 27, 'resolvidas' => 18],
-                ['label' => 'Nov', 'abertas' => 24, 'resolvidas' => 23],
-                ['label' => 'Dez', 'abertas' => 15, 'resolvidas' => 11],
-            ]),
-            'responsaveis' => [
-                ['nome' => 'Ana Lima', 'abertas' => 6, 'em_andamento' => 3, 'tempo_medio' => '2,4 dias'],
-                ['nome' => 'Bruno Costa', 'abertas' => 4, 'em_andamento' => 5, 'tempo_medio' => '3,1 dias'],
-                ['nome' => 'Carla Nunes', 'abertas' => 2, 'em_andamento' => 1, 'tempo_medio' => '1,8 dias'],
-                ['nome' => 'Diego Alves', 'abertas' => 7, 'em_andamento' => 2, 'tempo_medio' => '4,0 dias'],
-            ],
-            'categorias' => $this->exemploCategorias([
-                ['label' => 'Infraestrutura', 'count' => 14, 'tone' => 'open'],
-                ['label' => 'Sistemas', 'count' => 11, 'tone' => 'progress'],
-                ['label' => 'Acesso', 'count' => 8, 'tone' => 'resolved'],
-                ['label' => 'Rede', 'count' => 6, 'tone' => 'high'],
-                ['label' => 'Hardware', 'count' => 4, 'tone' => 'closed'],
-            ]),
+        $charts = [
+            'volume' => $this->areaChart($this->taskStats->monthlyVolume($user)),
+            'categorias' => $this->taskStats->countByCategory($user),
+            'responsaveis' => $this->taskStats->assigneeWorkload($user),
         ];
 
-        return view('dashboard.dashboard', compact('stats', 'statusDonut', 'exemplo'));
+        return view('dashboard.dashboard', compact('stats', 'statusDonut', 'charts'));
     }
 
     private function statusDonut(array $statusCounts): array
@@ -97,18 +78,7 @@ class DashboardController extends Controller
         ];
     }
 
-    private function exemploCategorias(array $categorias): array
-    {
-        $maior = max(array_column($categorias, 'count')) ?: 1;
-
-        foreach ($categorias as $indice => $categoria) {
-            $categorias[$indice]['width'] = (int) round(($categoria['count'] / $maior) * 100);
-        }
-
-        return $categorias;
-    }
-
-    private function exemploArea(array $points): array
+    private function areaChart(array $points): array
     {
         $width = 320;
         $height = 108;
@@ -138,7 +108,7 @@ class DashboardController extends Controller
         }
 
         $start = $padX.','.$baseline;
-        $end = round($padX + ($step * ($count - 1)), 1).','.$baseline;
+        $end = round($padX + ($step * max($count - 1, 0)), 1).','.$baseline;
 
         return [
             'width' => $width,
@@ -148,6 +118,9 @@ class DashboardController extends Controller
             'resolvidas' => implode(' ', $series['resolvidas']),
             'abertas_area' => $start.' '.implode(' ', $series['abertas']).' '.$end,
             'resolvidas_area' => $start.' '.implode(' ', $series['resolvidas']).' '.$end,
+            'has_data' => collect($points)->contains(
+                fn (array $point) => $point['abertas'] > 0 || $point['resolvidas'] > 0
+            ),
         ];
     }
 }
