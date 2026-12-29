@@ -17,7 +17,7 @@ Route::middleware('guest')->group(function () {
 
     Route::post('/login',
         [LoginController::class, 'login']
-    );
+    )->middleware('throttle:login');
 });
 
 Route::post('/logout',
@@ -44,6 +44,7 @@ Route::middleware('auth')->group(function () {
 
     require __DIR__.'/web/tasks.php';
     require __DIR__.'/web/account.php';
+    require __DIR__.'/web/settings.php';
 
     Route::prefix('register')->name('register.')->group(function () {
         require __DIR__.'/web/groups.php';

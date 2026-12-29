@@ -63,6 +63,7 @@ class History extends Model
                 'Category' => 'Categoria',
                 'Task' => 'Tarefa',
                 'TaskNote' => 'Anotação',
+                'Setting' => 'Configuração',
                 default => $type,
             } . ' #' . $this->auditable_id;
         }
@@ -73,6 +74,7 @@ class History extends Model
             'Category' => 'Categoria: ' . $this->auditable->name,
             'Task' => 'Tarefa #' . $this->auditable->code . ' — ' . $this->auditable->title,
             'TaskNote' => 'Anotação da tarefa #' . ($this->auditable->task?->code ?? $this->auditable->task_id),
+            'Setting' => 'Configurações do sistema',
             default => $type . ' #' . $this->auditable_id,
         };
     }

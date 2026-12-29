@@ -45,20 +45,22 @@
                     </div>
                 @endif
 
-                <div class="login-demo">
-                    <strong>Acesso de demonstração</strong>
-                    <p>Use as credenciais abaixo para explorar o sistema:</p>
-                    <dl>
-                        <div>
-                            <dt>E-mail</dt>
-                            <dd><code>admin@admin.com</code></dd>
-                        </div>
-                        <div>
-                            <dt>Senha</dt>
-                            <dd><code>admin</code></dd>
-                        </div>
-                    </dl>
-                </div>
+                @if ($isDevelopment)
+                    <div class="login-demo">
+                        <strong>Acesso de demonstração</strong>
+                        <p>Use as credenciais abaixo para explorar o sistema:</p>
+                        <dl>
+                            <div>
+                                <dt>E-mail</dt>
+                                <dd><code>admin@admin.com</code></dd>
+                            </div>
+                            <div>
+                                <dt>Senha</dt>
+                                <dd><code>admin</code></dd>
+                            </div>
+                        </dl>
+                    </div>
+                @endif
 
                 <form method="POST" action="{{ route('login') }}">
                     @csrf
@@ -69,7 +71,7 @@
                             type="email"
                             id="email"
                             name="email"
-                            value="{{ old('email', 'admin@admin.com') }}"
+                            value="{{ old('email', $isDevelopment ? 'admin@admin.com' : '') }}"
                             placeholder="seu@email.com"
                             autocomplete="email"
                             required
@@ -87,7 +89,9 @@
                             type="password"
                             id="password"
                             name="password"
-                            value="admin"
+                            @if ($isDevelopment)
+                                value="admin"
+                            @endif
                             placeholder="••••••••"
                             autocomplete="current-password"
                             required

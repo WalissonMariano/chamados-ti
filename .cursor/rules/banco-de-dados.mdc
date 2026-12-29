@@ -10,7 +10,7 @@ Um banco PostgreSQL, conexão padrão. Não há segunda conexão nem model somen
 leitura. A descrição das tabelas está em `docs/database.md`.
 
 Tabelas: `groups`, `users`, `projects`, `project_user`, `tasks`, `task_notes`,
-`histories`, `sessions`. Nomes de tabela e coluna em `snake_case` inglês.
+`histories`, `sessions`, `settings`. Nomes de tabela e coluna em `snake_case` inglês.
 
 ## Models
 

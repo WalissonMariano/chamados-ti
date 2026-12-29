@@ -32,7 +32,7 @@ $t = $query->paginate(15);
 
 Uma conexão só. Não há banco externo nem model somente leitura. Tabelas:
 `groups`, `users`, `projects`, `project_user`, `tasks`, `task_notes`,
-`histories`, `sessions`. Grupos de acesso: `ADMIN`, `SUPORTE`, `USUARIOS`.
+`histories`, `sessions`, `settings`. Grupos de acesso: `ADMIN`, `SUPORTE`, `USUARIOS`.
 
 ## Interface
 

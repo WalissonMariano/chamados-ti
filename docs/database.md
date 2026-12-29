@@ -15,6 +15,7 @@ Schema PostgreSQL do **Chamados.TI** (Laravel 10). Fonte de verdade: migrations 
 | `task_notes` | Anotações e anexos das tarefas |
 | `histories` | Auditoria polimórfica de ações |
 | `sessions` | Sessões web (`SESSION_DRIVER=database`) |
+| `settings` | Configuração única do sistema (ambiente produção/desenvolvimento) |
 
 ## Diagrama ER
 
@@ -115,6 +116,12 @@ erDiagram
     text user_agent
     longText payload
     integer last_activity
+  }
+
+  settings {
+    bigint id PK
+    boolean is_production
+    timestamps timestamps
   }
 ```
 
@@ -226,7 +233,7 @@ Log de auditoria polimórfico (sem `updated_at`).
 | `action` | string | | `created`, `updated`, `deleted`, `assigned`, `resolved`, `closed` |
 | `created_at` | timestamp | | Momento da ação |
 
-Entidades auditadas na aplicação: usuários, projetos, categorias, tarefas e anotações.
+Entidades auditadas na aplicação: usuários, projetos, categorias, tarefas, anotações e configurações.
 
 ### `sessions`
 
@@ -241,6 +248,16 @@ Armazena sessões do Laravel quando `SESSION_DRIVER=database`.
 | `payload` | longText | | Dados serializados da sessão |
 | `last_activity` | integer | index | Unix timestamp |
 
+### `settings`
+
+Linha única com as configurações do sistema. A migration `2026_12_28_000001_create_settings_table` cria a tabela e insere o registro inicial em desenvolvimento.
+
+| Coluna | Tipo | Restrições | Descrição |
+|--------|------|------------|-----------|
+| `id` | bigint | PK | Identificador |
+| `is_production` | boolean | default `false` | `true` = produção (login sem credenciais padrão); `false` = desenvolvimento |
+| `created_at` / `updated_at` | timestamps | | |
+
 ## Relacionamentos resumidos
 
 ```
@@ -254,4 +271,5 @@ users 1 ── * task_notes        (autor)
 users 1 ── * histories
 users 1 ── * sessions          (opcional)
 histories * ── 1 auditable     (polimórfico)
+settings                       (linha única, sem FK)
 ```
